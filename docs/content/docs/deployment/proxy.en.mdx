@@ -6,7 +6,7 @@ icon: Network
 
 ## Upstream addresses
 
-The web app also supports HTTP loopback and private network APIs. These addresses automatically use a direct browser connection instead of this proxy. See [Local and private network APIs](../web/connection.mdx).
+Use the [CLI](../cli/detect.mdx) for local or private network APIs.
 
 The proxy does not restrict provider domains. Enter a custom HTTPS API address on the website and it works, with no server environment variables to configure. The address must use a fully qualified domain name. IP literals, single-label host names, and `localhost`, `.local`, and `.internal` domains are not accepted.
 
@@ -26,7 +26,7 @@ The proxy accepts only HTTPS on the default port 443, the three protocol endpoin
 
 These are the proxy's own errors, with the body `{"error":{"message":"…"}}`. JSON or SSE responses from the upstream are forwarded unchanged together with their status code, such as an upstream 401 or 429. When the upstream returns another content type with an error status, the proxy keeps that status code and replaces only the body.
 
-The `Origin` and `Sec-Fetch-Site` checks of the same-origin proxy limit cross-site browser calls, but they do not replace site authentication or platform rate limiting. Your own Worker also accepts the cross-origin pages listed in `ALLOWED_ORIGINS`. See [Own Worker proxy](./worker.mdx).
+The `Origin` and `Sec-Fetch-Site` checks of the same-origin proxy limit cross-site browser calls, but they do not replace site authentication or platform rate limiting. A [standalone proxy Worker](./worker.mdx) also accepts the cross-origin pages listed in `ALLOWED_ORIGINS`.
 
 ## Local development
 

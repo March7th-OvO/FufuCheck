@@ -6,7 +6,7 @@ icon: Cloud
 
 `bun run build` 同时构建检测网站和本文档：网站输出到 `web/dist/`，文档预渲染后复制到 `web/dist/docs/`。一次静态部署在 `/` 提供检测网站，在 `/docs` 提供文档。检测网站使用 HashRouter，不需要页面路由重写。
 
-连接方式选择本站代理（或自动模式不能直连）时，请求由同源 `/api/proxy` 转发；选择[自建 Worker](./worker.mdx) 时由你的 Worker 转发。部署入口统一为 `api/proxy.ts`，由 Vercel、Cloudflare Pages 和代理 Worker 共用。本地 Vite 服务器也调用 `worker/main.js` 中的 `proxyRequest`：
+网页的 API 请求统一经同源 `/api/proxy` 转发。Vercel、Cloudflare Pages 和代理 Worker 共用入口 `api/proxy.ts`。本地 Vite 服务器也调用 `worker/main.js` 中的 `proxyRequest`。
 
 | 文件 | 运行环境 |
 | --- | --- |
@@ -69,7 +69,7 @@ bun run deploy:pages
 
 `.github/workflows/pages.yml` 在推送时构建并保存静态产物，手动触发时发布到 GitHub Pages。上传前会移除 Cloudflare 专用的 `_worker.js`。手动发布前需要在仓库设置中启用 GitHub Actions 作为 Pages 来源。项目站点位于 `/<仓库名>/` 之下，工作流会把 `DOCS_BASE` 设为 `/<仓库名>/docs`，文档的链接、搜索索引和 `llms.txt` 都随之使用这个前缀。
 
-GitHub Pages 没有服务器函数，也就没有本站代理 `/api/proxy`：连接方式为“自动”或“本站代理”时，需要代理的请求会失败。允许浏览器跨域的接口可以在 API 配置的“连接方式”中选“直连”使用 API 模式（含分词器探测）；其他接口选[自建 Worker](./worker.mdx)，Worker 的 `ALLOWED_ORIGINS` 需要包含 Pages 站点的 origin。
+GitHub Pages 只托管静态文件。网页在此仍可手动检测和浏览参考库。使用 API 模式需要在同一域名提供 `/api/proxy`，可部署到 Cloudflare Pages、Cloudflare Workers 或 Vercel。
 
 ## Vercel
 

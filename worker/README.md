@@ -1,8 +1,6 @@
 # Dubias forwarding proxy
 
-Some LLM APIs refuse calls made from a web page, because of the browser's cross-origin rule (CORS). For such an API the Dubias web app can send the request through a forwarding proxy, a server that passes the request on and streams the answer back. `main.js` in this directory is that proxy, written as a Cloudflare Worker, a small program that runs on Cloudflare's servers. It has no dependencies and no build step.
-
-Deploy your own copy if you would rather have your API key pass through a server you control than through the proxy the site provides, or if you host the web app yourself on a site without server functions, such as GitHub Pages. You need a Cloudflare account. The Workers free plan allows 100,000 requests a day, which is plenty for personal checks, and [Cloudflare's limits page](https://developers.cloudflare.com/workers/platform/limits/) has the details. When you finish, you have a Worker address such as `https://dubias-api-proxy.<subdomain>.workers.dev`, which you enter under Forwarding proxy → Own Worker in the API configuration of the web app.
+The web app sends API requests through its same-origin `/api/proxy`. `main.js` implements request forwarding and works as a standalone Cloudflare Worker for clients that call the proxy API directly. A self-hosted detector serves its pages and `/api/proxy` from the same origin.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Ikaleio/dubias/tree/main/worker)
 
@@ -16,7 +14,7 @@ This fits anyone with a GitHub or GitLab account. The button above copies this d
 
 ### Workers Playground
 
-This fits anyone without a GitHub or GitLab account, or anyone who wants a one-off deployment with nothing to install. In the web app, open the API configuration, choose Connection → Own Worker, then select Open in the Playground. The page downloads the current `main.js` from this repository and opens it in the Workers Playground, Cloudflare's in-browser editor. After you sign in to Cloudflare, the Playground's Deploy button creates the Worker in your account. No repository is created, and the Worker keeps the code it was deployed with; to update it, open the Playground again and redeploy.
+Paste `main.js` into the [Workers Playground](https://workers.cloudflare.com/playground) and apply the compatibility date and flags from `wrangler.json`. Sign in and select Deploy. To update, replace the code and deploy again.
 
 ### Wrangler
 
@@ -24,11 +22,11 @@ This fits anyone who already has a checkout of this repository, or who wants to 
 
 ## After deploying
 
-Open the Worker address in a browser. A working Worker answers `{"service":"dubias-api-proxy","formats":["openai","responses","anthropic","gemini"],"list_models":true}`. Choose Connection → Own Worker in the web app, enter the address, and select Check proxy. Sampling, the tokenizer probe, and fetching the model list then go through that Worker.
+Send a `GET` request to the Worker address. A working Worker answers `{"service":"dubias-api-proxy","formats":["openai","responses","anthropic","gemini"],"list_models":true}`. Use the request format below to call the standalone forwarding API.
 
 ## Configuration
 
-`ALLOWED_ORIGINS` lists the web pages that may call the Worker from a browser. Each entry is an origin, the protocol, domain, and port of a page address, such as `https://example.com`; a URL copied from the address bar also works, since the Worker keeps only its origin and ignores the path and letter case. Separate entries with commas; `*` allows any page. The default is `https://lm.ikale.io`, which also applies when the variable is missing, as after a Playground deployment. If you only use the Worker from lm.ikale.io, change nothing. If you host the web app yourself, add its origin. The origin of a GitHub Pages site is `https://<username>.github.io`, without the repository name.
+`ALLOWED_ORIGINS` lists the web pages that may call the Worker from a browser. Each entry is an origin, the protocol, domain, and port of a page address, such as `https://example.com`; a URL copied from the address bar also works, since the Worker keeps only its origin and ignores the path and letter case. Separate entries with commas; `*` allows any page. The default is `https://lm.ikale.io`, which also applies when the variable is missing, as after a Playground deployment. For a custom browser client, add the origin that serves that client. The origin of a GitHub Pages site is `https://<username>.github.io`, without the repository name.
 
 With the button, edit `vars` in `wrangler.json` in your new repository. With Wrangler, edit `worker/wrangler.json` and deploy again. Every deployment applies that file and replaces values changed in the dashboard. After a Playground deployment, set the variable in the Cloudflare dashboard under Settings → Variables and Secrets.
 
@@ -68,4 +66,4 @@ For Gemini, send the native request with `contents`. The Worker sends the key in
 
 ## For maintainers
 
-The shared site entry point `api/proxy.ts` runs on Vercel, Cloudflare Pages, and the proxy Worker. It imports `main.js`, as does the Vite dev server, so every deployment runs the same proxy code. `bun run dev:worker` serves the Worker locally at `http://127.0.0.1:8787` and allows the local web app (`http://127.0.0.1:5173` and `http://127.0.0.1:4173`) besides `https://lm.ikale.io`.
+The shared site entry point `api/proxy.ts` runs on Vercel, Cloudflare Pages, and the proxy Worker. It imports `main.js`, as does the Vite dev server, so every deployment runs the same proxy code. `bun run dev:worker` serves the Worker locally at `http://127.0.0.1:8787` and accepts browser clients from (`http://127.0.0.1:5173` and `http://127.0.0.1:4173`) besides `https://lm.ikale.io`.

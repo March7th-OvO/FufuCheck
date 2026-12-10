@@ -1,6 +1,5 @@
 import { redactPrivateMetadata } from '@lmfpd/shared/privacy'
-import { isLocalApiUrl } from '@lmfpd/shared/api-url'
-import { coded, endpoint, testApi as testApiShared, type CompletionTransport } from '@lmfpd/shared/detection'
+import { endpoint, testApi as testApiShared, type CompletionTransport } from '@lmfpd/shared/detection'
 import { assertTokenizerBank, type TokenizerBank } from '@lmfpd/shared/tokenizer-bank'
 import { probeTokenizer as probeTokenizerShared, tokenizerReport, type TokenizerRun } from '@lmfpd/shared/tokenizer-probe'
 import { generateChallenges } from '@lmfpd/shared/challenge-browser.js'
@@ -12,7 +11,7 @@ import { parseReference, referenceSamples } from '@lmfpd/shared/reference'
 import type { ReferenceBatch, ReferenceSample } from '@lmfpd/shared/reference'
 import type { PromptRenderer } from '@lmfpd/shared/completion-request'
 import type { WebApiConfig } from './config'
-import { directHeaders, directInit } from './route'
+import { postToSiteProxy } from './site-proxy'
 import { readStaticData } from './static-data'
 import { loadDetector } from './detector'
 export { generateChallenges, parseNumbers }
@@ -89,33 +88,17 @@ export function exportAnalysis(result:Analysis,probe?:ResultTokenizer){
   const tokenizer=probe?tokenizerReport(probe.run,probe.bank,{createdAt:probe.startedAt,model:probe.model}):undefined
   download('fingerprint-result.json',JSON.stringify(sanitize({candidates,tokenizer}),null,2)+'\n')
 }
-/** Chat Completions and Responses omit their optional output limits on both routes. */
+/** Chat Completions and Responses omit their optional output limits for web detection. */
 function browserBody(config:ApiConfig,body:Record<string,unknown>){
   const requestBody={...body}
   if(config.format==='responses')delete requestBody.max_output_tokens
   else if(config.format==='openai')delete requestBody.max_tokens
   return requestBody
 }
-/** Sends the request to the site proxy or a self-deployed Worker, which both run `worker/main.js`. */
-const proxyTransport = (proxy:string):CompletionTransport => (url,config,body,signal) => {
+const proxyTransport:CompletionTransport = (url,config,body,signal) => {
   const stream=config.format==='gemini'?config.stream??true:Boolean(body.stream)
-  const headers={'Content-Type':'application/json',Authorization:`Bearer ${config.apiKey}`,Accept:stream?'text/event-stream':'application/json'}
-  return fetch(proxy,{method:'POST',headers,body:JSON.stringify({url,format:config.format,body:browserBody(config,body)}),signal,redirect:'error',credentials:'omit',cache:'no-store'})
+  return postToSiteProxy(config.apiKey,{url,format:config.format,body:browserBody(config,body)},signal,stream)
 }
-/**
- * Calls the endpoint from the browser. A network-level failure here may be a wrong address or network, or an API that
- * does not allow browser CORS; the browser cannot tell them apart, so it gets its own code.
- */
-const directTransport:CompletionTransport = (url,config,body,signal) =>
-  fetch(url,{...directInit,method:'POST',headers:directHeaders(config,config.apiKey,config.format==='gemini'?config.stream??true:Boolean(body.stream),url),body:JSON.stringify(browserBody(config,body)),signal})
-    .catch(error => {
-      if (!(error instanceof TypeError)) throw error
-      const code = isLocalApiUrl(new URL(url)) ? 'local_direct_network' : 'direct_network'
-      throw coded('The browser could not call the API directly.', code)
-    })
-/** A proxied route names its relay, so a later settings change cannot redirect a running job. */
-export type Route = {kind:'direct'}|{kind:'proxy';endpoint:string}
-export const transportFor = (route:Route):CompletionTransport => route.kind==='direct'?directTransport:proxyTransport(route.endpoint)
 let promptRendering:Promise<PromptRenderer>|undefined
 /** Image mode downloads its font and drawing code when it draws its first prompt. */
 const renderPrompt:PromptRenderer = async prompt => {
@@ -126,8 +109,8 @@ const renderPrompt:PromptRenderer = async prompt => {
   }).catch(error=>{promptRendering=undefined;throw error})
   return (await promptRendering)(prompt)
 }
-export const testApi = (config:WebApiConfig,challenges:Challenge[],onProgress:(p:CollectionProgress)=>void,route:Route,signal?:AbortSignal) =>
-  testApiShared(config,challenges,onProgress,signal,transportFor(route),config.image?renderPrompt:undefined)
+export const testApi = (config:WebApiConfig,challenges:Challenge[],onProgress:(p:CollectionProgress)=>void,signal?:AbortSignal) =>
+  testApiShared(config,challenges,onProgress,signal,proxyTransport,config.image?renderPrompt:undefined)
 
 let tokenizerBankLoading:Promise<TokenizerBank>|undefined
 export function loadTokenizerBank():Promise<TokenizerBank>{
@@ -138,5 +121,5 @@ export function loadTokenizerBank():Promise<TokenizerBank>{
   }).catch(error=>{tokenizerBankLoading=undefined;throw error})
 }
 /** Four probes in flight when parallel requests are on, otherwise one at a time for the fewest requests. */
-export const probeTokenizer = (config:ApiConfig,bank:TokenizerBank,route:Route,signal:AbortSignal,onUpdate:(run:TokenizerRun)=>void) =>
-  probeTokenizerShared(config,bank,{url:endpoint(config),transport:transportFor(route),concurrency:config.parallel?4:1,signal,onUpdate})
+export const probeTokenizer = (config:ApiConfig,bank:TokenizerBank,signal:AbortSignal,onUpdate:(run:TokenizerRun)=>void) =>
+  probeTokenizerShared(config,bank,{url:endpoint(config),transport:proxyTransport,concurrency:config.parallel?4:1,signal,onUpdate})

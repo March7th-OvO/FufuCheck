@@ -27,7 +27,6 @@ import { useI18n } from '@/i18n'
 import type { ApiProfile, ApiProfileManager, WebApiConfig } from '@/lib/config'
 import type { ListedModel } from '@lmfpd/shared/model-list'
 import { readProfileFile, saveProfileFile } from '@/lib/profile-file'
-import { ProxySettings } from '@/components/proxy-settings'
 import { cn } from '@/lib/utils'
 import { useMotionPreset } from '@/lib/motion'
 import { TOKENIZER_MODEL } from '@lmfpd/shared/tokenizer-posterior'
@@ -390,10 +389,6 @@ export function ApiConfigPanel({ open, onOpenChange, config, update, profileMana
             <SwitchRow id="api-auto" label={t('api.autoVerify')} checked={config.autoVerify} onChange={autoVerify => update({ autoVerify })} disabled={disabled} />
             <SwitchRow id="api-tokenizer" label={t('api.tokenizerProbe')} help={t('api.tokenizerProbeHelp', { max: TOKENIZER_MODEL.maximumProbes + 2 })} checked={config.tokenizerProbe} onChange={tokenizerProbe => update({ tokenizerProbe })} disabled={disabled} />
             <SwitchRow id="api-image" label={t('api.image')} help={t('api.imageHelp')} checked={config.image} onChange={image => update({ image })} disabled={disabled} />
-          </FieldGroup>
-          <Separator />
-          <FieldGroup className="grid gap-4 md:grid-cols-2">
-            <ProxySettings disabled={disabled} baseUrl={config.baseUrl} />
           </FieldGroup>
         </FieldSet>
       </CollapsibleContent>

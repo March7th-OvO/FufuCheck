@@ -27,11 +27,11 @@
 
 An API relay or a third-party provider can claim to serve one model and actually serve another. Dubias checks this claim with a task that has no semantic content: the model writes about 300 integers from 1 to 355, each chosen by first instinct. The "random" numbers that a language model writes are not uniform. Each model has relatively stable preferences for values, ranges, and final digits. The detector compares this distribution with a reference bank and ranks the closest candidate models.
 
-- **Three entry points**: the [website](https://lm.ikale.io) accepts pasted answers or calls an API directly. The `fpd` command line tool shows a live terminal interface and supports multiple rounds and JSON output. The [SDKs](https://lm.ikale.io/docs/en/sdk) let TypeScript, Rust, Go, and Python programs score replies or check an API channel directly, with the same results as the CLI.
+- **Three entry points**: the [website](https://lm.ikale.io) accepts pasted answers or samples an API. The `fpd` command line tool shows a live terminal interface and supports multiple rounds and JSON output. The [SDKs](https://lm.ikale.io/docs/en/sdk) let TypeScript, Rust, Go, and Python programs score replies or check an API channel directly, with the same results as the CLI.
 - **Three protocols**: OpenAI Responses, Chat Completions, and Anthropic Messages. SSE streaming is the default.
 - **Reference bank**: covers common model families such as GPT, Claude, Gemini, Grok, Qwen, and DeepSeek. The library page on the website shows the bank in read-only mode and can export it.
 - **Tokenizer probe (optional, off by default)**: turn on “Tokenizer probe” in the API configuration on the website, or add `--tokenizer` on the command line. Detection then sends about 12 more short requests and identifies the upstream tokenizer (the rule a model uses to cut text into tokens) from the token counts in the API `usage`. It checks the tokenizer against the model you entered. The result is reference only: the ranking and the confidence come from the number fingerprint alone and do not wait for the probe. Many models share one tokenizer, so a matching tokenizer does not prove the model identity.
-- **Choose the connection**: by default, requests go through this site's proxy. You can also pick Auto, which lets the browser call an API directly when it allows web pages to and uses this site's proxy when the browser's cross-origin restriction (CORS) blocks that, or always use Direct or a Cloudflare Worker you [deploy in one click](https://lm.ikale.io/docs/en/deployment/worker).
+- **Site proxy** forwards the web app’s API requests.
 - **Traceable data maintenance**: `fpd sample`, `fpd enroll`, and `fpd retrain` collect, enroll, and refit offline. All failures and earlier attempts stay on record.
 
 > [!IMPORTANT]
@@ -96,7 +96,7 @@ The full documentation is at [lm.ikale.io/docs/en](https://lm.ikale.io/docs/en),
 
 | Section | Contents |
 | --- | --- |
-| [Website](https://lm.ikale.io/docs/en/web) | Sampling modes, API configuration, reading results, tokenizer probe, connection modes |
+| [Website](https://lm.ikale.io/docs/en/web) | Sampling modes, API configuration, reading results, tokenizer probe, site proxy |
 | [Command line](https://lm.ikale.io/docs/en/cli) | Detection, the optional tokenizer probe, sampling and resuming, enrollment and retraining |
 | [SDK](https://lm.ikale.io/docs/en/sdk) | Installing the TypeScript, Rust, Go, and Python SDKs, scoring and live detection, reference data caching, API |
 | [How it works](https://lm.ikale.io/docs/en/principles) | Challenges and features, ranking, confidence calibration, the tokenizer probe |

@@ -27,11 +27,11 @@
 
 中转站或第三方 API 声称提供某个模型，实际接入的可能是另一个模型。Dubias 用一个与语义无关的任务核对这一点：让模型凭第一反应写出约 300 个 1–355 之间的整数。语言模型写出的“随机数”并不均匀，每个模型偏好的数值、区间和末位数字相对稳定。检测器把这组分布与参考库比对，给出最接近的候选模型。
 
-- **三种入口**：[网页](https://lm.ikale.io)支持手动粘贴和直连 API；命令行 `fpd` 提供实时终端界面、多轮检测和 JSON 输出；[SDK](https://lm.ikale.io/docs/sdk) 让 TypeScript、Rust、Go 和 Python 程序直接给回答评分或检测 API 渠道，结果与命令行一致。
+- **三种入口**：[网页](https://lm.ikale.io)支持手动粘贴和 API 取样；命令行 `fpd` 提供实时终端界面、多轮检测和 JSON 输出；[SDK](https://lm.ikale.io/docs/sdk) 让 TypeScript、Rust、Go 和 Python 程序直接给回答评分或检测 API 渠道，结果与命令行一致。
 - **三种协议**：OpenAI Responses、Chat Completions 和 Anthropic Messages，默认使用 SSE 流式响应。
 - **参考库**：覆盖 GPT、Claude、Gemini、Grok、Qwen、DeepSeek 等常见模型家族。网页的参考库页面可以只读浏览和导出。
 - **分词器探测（可选，默认关闭）**：在网页的 API 配置中打开“分词器探测”，或在命令行加上 `--tokenizer`，检测会多发约 12 个短请求，从接口返回的用量（`usage`）识别上游的分词器（模型把文字切成 token 的规则），并与所填模型核对。结果只作参考：排名和置信度只由数字指纹计算，也不等待探测。很多模型共用同一种分词器，所以分词器一致不能证明模型身份。
-- **连接方式可选**：默认经本站代理转发；也可以选“自动”（接口允许网页直接访问时由浏览器直接请求，受浏览器跨域限制（CORS）不允许时改经本站代理）、固定直连，或自己[一键部署](https://lm.ikale.io/docs/deployment/worker)的 Cloudflare Worker。
+- **本站代理**统一转发网页的 API 请求。
 - **可追溯的数据维护**：`fpd sample`、`fpd enroll`、`fpd retrain` 依次完成采样、入库和离线重训。失败记录和旧尝试全部保留。
 
 > [!IMPORTANT]
@@ -96,7 +96,7 @@ bun run sdk:check    # 用共享测试数据依次检查四种语言的 SDK
 
 | 章节 | 内容 |
 | --- | --- |
-| [网页检测](https://lm.ikale.io/docs/web) | 取样方式、API 配置、结果解读、分词器探测、连接方式 |
+| [网页检测](https://lm.ikale.io/docs/web) | 取样方式、API 配置、结果解读、分词器探测、本站代理 |
 | [命令行](https://lm.ikale.io/docs/cli) | 检测、可选的分词器探测、采样与续采、入库与重训 |
 | [SDK](https://lm.ikale.io/docs/sdk) | TypeScript、Rust、Go、Python 的安装、评分与在线检测、参考数据缓存、API |
 | [原理](https://lm.ikale.io/docs/principles) | 挑战与特征、排名、置信度校准、分词器探测 |

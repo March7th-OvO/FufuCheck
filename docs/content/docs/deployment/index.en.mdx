@@ -6,7 +6,7 @@ icon: Cloud
 
 `bun run build` builds both the detection website and these docs. The website goes to `web/dist/`, and the docs are prerendered and then copied to `web/dist/docs/`. One static deployment serves the detection website at `/` and the docs at `/docs`. The detection website uses HashRouter, so it needs no page route rewrites.
 
-With the connection mode set to this site's proxy (or Auto when a direct call is not allowed), requests go through the same-origin `/api/proxy`; with [Own Worker](./worker.mdx), your Worker forwards them. Vercel, Cloudflare Pages, and the proxy Worker share `api/proxy.ts`. The local Vite server also calls `proxyRequest` from the single-file Worker `worker/main.js`:
+The web app forwards API requests through the same-origin `/api/proxy`. Vercel, Cloudflare Pages, and the proxy Worker share `api/proxy.ts`. The local Vite server also calls `proxyRequest` from `worker/main.js`.
 
 | File | Runtime |
 | --- | --- |
@@ -69,7 +69,7 @@ At build time, the reference bank, the derived bank, and the binary detector are
 
 `.github/workflows/pages.yml` builds and stores the static artifact on push, and publishes it to GitHub Pages when triggered manually. Before a manual publish, enable GitHub Actions as the Pages source in the repository settings. A project site lives under `/<repository>/`, so the workflow sets `DOCS_BASE` to `/<repository>/docs`, and the docs links, the search index, and `llms.txt` all use this prefix. The workflow removes the Cloudflare-specific `_worker.js` before uploading static assets.
 
-GitHub Pages has no server functions, so this site's proxy `/api/proxy` does not exist there: with the connection mode Auto or This site's proxy, requests that need the proxy fail. For APIs that allow cross-origin browser calls, choose Direct under Connection in the API configuration to use API mode, including the tokenizer probe. For other APIs, choose [Own Worker](./worker.mdx). The `ALLOWED_ORIGINS` of the Worker must include the origin of the Pages site.
+GitHub Pages serves static files. Manual detection and the reference library work there. API mode requires `/api/proxy` on the same origin, which can be served by Cloudflare Pages, Cloudflare Workers, or Vercel.
 
 ## Vercel
 

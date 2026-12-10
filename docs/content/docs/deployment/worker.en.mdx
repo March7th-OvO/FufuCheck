@@ -1,12 +1,10 @@
 ---
-title: Own Worker proxy
-description: Deploy worker/main.js to your own Cloudflare account to get a workers.dev address, so your API key does not pass through this site's proxy.
+title: Standalone proxy Worker
+description: Deploy worker/main.js as a standalone forwarding API for custom clients.
 icon: Server
 ---
 
-Some APIs do not allow web pages to call them directly (the browser's cross-origin restriction, CORS), so requests must pass through a server that forwards them. By default the web app forwards them through the "This site" proxy, which means your API key passes through this site's servers. After you deploy your own Worker (a small program that runs in your own Cloudflare account), requests go through your Worker instead and the key no longer passes through this site. Static sites such as GitHub Pages have no site proxy, so they need their own Worker to check these APIs too.
-
-You need a Cloudflare account, and the free plan is enough. The "Deploy to Cloudflare" button also needs a GitHub or GitLab account. The Workers free plan handles 100,000 requests per day (reset at 00:00 UTC), far more than personal use needs. The [Cloudflare docs](https://developers.cloudflare.com/workers/platform/limits/) list the full limits. When the deployment finishes, you get an address like `https://dubias-api-proxy.<subdomain>.workers.dev` (`<subdomain>` is the workers.dev subdomain of your account). Enter it under "Own Worker" in "Forwarding proxy" in the web app.
+You can deploy `worker/main.js` to your Cloudflare account as a standalone [Proxy API](../reference/proxy-api/index.mdx) for external clients. To host the detector website, follow [Deployment](./index.mdx) to serve the page and `/api/proxy` from the same origin.
 
 The Worker code is a single file, `worker/main.js`, with no dependencies, so you can read it before you deploy.
 
@@ -14,7 +12,7 @@ The Worker code is a single file, `worker/main.js`, with no dependencies, so you
 
 ## Choose how to deploy
 
-All three methods deploy the same code. They differ in whether you need a GitHub or GitLab account and in how you update later. After you choose "Own Worker" under "Connection" in the API configuration of the web app, the "Deploy your own Worker" area has the buttons "Deploy to Cloudflare" and "Open in the Playground", which match the first two methods below.
+All three methods deploy the same code. Their account requirements and update workflows differ.
 
 <Tabs items={['Deploy to Cloudflare', 'Open in the Playground', 'Wrangler']}>
   <Tab value="Deploy to Cloudflare">
@@ -27,26 +25,24 @@ All three methods deploy the same code. They differ in whether you need a GitHub
     Push a commit to that repository and Cloudflare redeploys automatically. The new repository is an independent copy, so later changes to `worker/main.js` in this project do not reach it. To update, copy the new content in and commit it.
   </Tab>
   <Tab value="Open in the Playground">
-    This suits people without a GitHub account, or who just want to get going. In the API configuration of the web app, choose "Own Worker" under "Connection" and click "Open in the Playground". The page reads the latest `worker/main.js` from this project's GitHub repository and opens it in Cloudflare's online editor, the Workers Playground, together with the compatibility date and compatibility flags from `worker/wrangler.json`. After you sign in to Cloudflare, the Deploy button of the Playground creates the Worker in your account.
+    Paste `worker/main.js` into the [Workers Playground](https://workers.cloudflare.com/playground), apply the compatibility date and flags from `worker/wrangler.json`, then sign in and select Deploy.
 
-    This method creates no repository, and the Worker keeps the code it was deployed with, so later updates to this project do not reach it. To update, deploy again from "Open in the Playground".
+    This method creates no repository, and the Worker keeps the code it was deployed with, so later updates to this project do not reach it. To update, replace the code in the Playground and deploy again.
   </Tab>
   <Tab value="Wrangler">
     This suits developers who are comfortable on the command line. Clone this repository, run `bun install`, then run `bun run deploy:worker` from the repository root. Wrangler is Cloudflare's command-line tool; it deploys according to `worker/wrangler.json` and, on the first run, walks you through signing in to Cloudflare.
 
-    For local testing, use `bun run dev:worker`. The Worker then runs at `http://127.0.0.1:8787`, and you can enter that address as the Worker address in the web app. This command lets `http://127.0.0.1:5173` (`bun run dev`), `http://127.0.0.1:4173` (`bun run preview`) and `https://lm.ikale.io` call the Worker.
+    Run `bun run dev:worker` to try the standalone proxy API at `http://127.0.0.1:8787`.
   </Tab>
 </Tabs>
 
-## Enter the address and check it
+## Check the deployment
 
-After the deployment finishes, choose "Own Worker" under "Connection" in the web app, enter the Worker address, and click "Check proxy". "The proxy works." means it is ready. The address can end at the domain, because the Worker answers every path the same way. Sampling and the tokenizer probe then go through this Worker.
-
-If the check asks you to add the origin of the current page to `ALLOWED_ORIGINS`, follow the next section. The Worker has the same limits as this site's proxy, described in [Proxy limits](./proxy.mdx). For the request and response format, see the [Proxy API](../reference/proxy-api/index.mdx).
+Send a `GET` request to the Worker address. A healthy response contains `"service": "dubias-api-proxy"`. Your HTTP client can then relay requests using the [Proxy API](../reference/proxy-api/index.mdx). See [Proxy limits](./proxy.mdx) for the accepted upstream addresses and request sizes.
 
 ## Set ALLOWED_ORIGINS [#allowed-origins]
 
-`ALLOWED_ORIGINS` decides which web pages may call your Worker. Its default is `https://lm.ikale.io`, so if you use your Worker only on `lm.ikale.io`, you need to change nothing. If you deploy the web app yourself, or want to use the Worker from another site, add the origin of that page. A URL copied from the address bar works too: the Worker keeps only its origin and ignores the path and letter case.
+`ALLOWED_ORIGINS` controls which browser origins may call the standalone Worker. The default is `https://lm.ikale.io`. For a custom browser client, add the origin that serves that client.
 
 An origin is the scheme, domain, and port part of a URL, without the path. Write it like this:
 

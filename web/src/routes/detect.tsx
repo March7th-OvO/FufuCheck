@@ -25,12 +25,13 @@ import { useMotionPreset } from '@/lib/motion'
 import { useModelMatchCelebration } from '@/lib/use-model-match-celebration'
 import { trackDetection } from '@/lib/telemetry'
 import { useTokenizerProbe } from '@/lib/use-tokenizer-probe'
-import { useConnectionRoute } from '@/lib/use-connection-route'
+import { validateSiteProxyTarget } from '@/lib/site-proxy'
 import { docsHref } from '@/lib/docs'
 import { markStarVisited, REPOSITORY_URL, starPromptAllowed } from '@/lib/star'
 import { toastWithStar } from '@/components/star-prompt'
 import { cn } from '@/lib/utils'
 import type { Analysis, Challenge, CodedError, CollectionProgress } from '@lmfpd/shared/types'
+import { endpoint } from '@lmfpd/shared/detection'
 import { redactPrivateMetadata } from '@lmfpd/shared/privacy'
 import { anomalousSamples } from '@lmfpd/shared/sample-distribution'
 
@@ -64,7 +65,6 @@ export default function DetectRoute() {
     }
   }, [active, mode, params, setParams])
   const tokenizer = useTokenizerProbe()
-  const connection = useConnectionRoute()
   const detectorDownload = useDetectorDownload()
   const detectorFraction = downloadFraction(detectorDownload)
   const detectorBytes = downloadBytes(detectorDownload, t)
@@ -88,7 +88,7 @@ export default function DetectRoute() {
   /** One controller per running sample, so each card starts and stops on its own. */
   const runs = useRef(new Map<number, AbortController>())
   const verifying = useRef<object | null>(null)
-  /** Changes when everything stops, the page restarts or a verification begins; a run waiting for its route then does not start. */
+  /** Invalidates a pending palette when detection stops, restarts or produces a newer result. */
   const generation = useRef(0)
   const mounted = useRef(true)
   const samplesRef = useRef(samples)
@@ -112,8 +112,8 @@ export default function DetectRoute() {
   const filled = samples.filter(s => s.text.trim()).length
   const sampling = samples.some(sample => isBusyState(sample.state))
   const phase: Phase = computing ? 'computing' : sampling ? 'sampling' : result ? 'result' : 'edit'
-  const locked = sampling || computing || connection.checking
-  const canSample = configComplete(config) && !computing && !connection.checking
+  const locked = sampling || computing
+  const canSample = configComplete(config) && !computing
   const probeShown = mode === 'api' && tokenizer.session.phase !== 'idle'
   useModelMatchCelebration(result, resultModel, active && mode === 'api' && phase === 'result')
 
@@ -170,45 +170,39 @@ export default function DetectRoute() {
     return false
   }
 
-  /** Decides the route of a run from the connection setting. Returns null when nothing may be sent. */
-  async function resolveRoute(requestConfig: WebApiConfig): Promise<client.Route | null> {
+  /** Validate the configured upstream before starting any sampling or probe requests. */
+  function requireApiTarget(requestConfig: WebApiConfig) {
+    if (!requireConfig(requestConfig)) return false
     try {
-      return await connection.resolve(requestConfig)
+      validateSiteProxyTarget(endpoint(requestConfig))
+      return true
     } catch (error) {
       toast.error(describeError(i18n, error))
-      if ((error as CodedError).code === 'proxy_missing') {
-        setApiConfigOpen(true)
-        requestAnimationFrame(() => apiConfigRef.current?.querySelector<HTMLInputElement>('#proxy-worker-url')?.focus())
-      }
-      return null
+      return false
     }
   }
 
   async function sampleIndexes(requested: number[], requestConfig: WebApiConfig = config) {
     const indexes = requested.filter(i => !runs.current.has(i))
-    if (!indexes.length || verifying.current || !mounted.current || connection.checking) return
-    if (!requireConfig(requestConfig)) return
-    const token = generation.current
-    const route = await resolveRoute(requestConfig)
-    if (!route || generation.current !== token || verifying.current || !mounted.current || indexes.some(i => runs.current.has(i))) return
+    if (!indexes.length || verifying.current || !mounted.current || !requireApiTarget(requestConfig)) return
     const frozenConfig = { ...requestConfig, parallel: indexes.length > 1 && (requestConfig.parallel ?? false) }
     const controllers = new Map(indexes.map(i => [i, new AbortController()]))
     for (const [i, controller] of controllers) runs.current.set(i, controller)
     // The probe measures the upstream itself, so one probe serves every sample drawn with this configuration.
-    if (requestConfig.tokenizerProbe && tokenizer.needed(requestConfig)) void tokenizer.start(requestConfig, route)
+    if (requestConfig.tokenizerProbe && tokenizer.needed(requestConfig)) tokenizer.start(requestConfig)
     replaceSamples(samplesRef.current.map((sample, i) => indexes.includes(i)
       ? { ...sample, draftText: '', state: 'pending', errorCode: undefined, httpStatus: undefined, errorText: undefined, elapsedMs: undefined, throughput: undefined }
       : sample))
 
     const accepted: boolean[] = []
-    if (frozenConfig.parallel) accepted.push(...await Promise.all(indexes.map(i => sampleOne(i, frozenConfig, controllers.get(i)!, route))))
-    else for (const i of indexes) accepted.push(await sampleOne(i, frozenConfig, controllers.get(i)!, route))
+    if (frozenConfig.parallel) accepted.push(...await Promise.all(indexes.map(i => sampleOne(i, frozenConfig, controllers.get(i)!))))
+    else for (const i of indexes) accepted.push(await sampleOne(i, frozenConfig, controllers.get(i)!))
     if (frozenConfig.autoVerify && accepted.every(Boolean) && samplesRef.current.every(sample => sample.text.trim())) {
       void verify()
     }
   }
 
-  async function sampleOne(index: number, requestConfig: WebApiConfig, controller: AbortController, route: client.Route): Promise<boolean> {
+  async function sampleOne(index: number, requestConfig: WebApiConfig, controller: AbortController): Promise<boolean> {
     const current = () => mounted.current && runs.current.get(index) === controller
     if (!current()) return false
     let accepted = false
@@ -239,7 +233,7 @@ export default function DetectRoute() {
     }
 
     try {
-      await client.testApi(requestConfig, [challengesRef.current[index]], applyProgress, route, controller.signal)
+      await client.testApi(requestConfig, [challengesRef.current[index]], applyProgress, controller.signal)
     } catch (error) {
       if (!current()) return false
       const coded = error as CodedError
@@ -283,12 +277,10 @@ export default function DetectRoute() {
   }
 
   /** Probes again with the configuration of the probe on screen; the result on screen stays as it is. */
-  async function retryProbe() {
+  function retryProbe() {
     const requestConfig = tokenizer.session.config ?? config
-    if (locked || tokenizer.busy || !requireConfig(requestConfig)) return
-    const token = generation.current
-    const route = await resolveRoute(requestConfig)
-    if (route && generation.current === token && mounted.current) tokenizer.start(requestConfig, route)
+    if (locked || tokenizer.busy || !mounted.current || !requireApiTarget(requestConfig)) return
+    tokenizer.start(requestConfig)
   }
 
   /** Three new prompts; the replies and the result belonged to the old ones. */
@@ -547,7 +539,7 @@ export default function DetectRoute() {
               {mode === 'api' && emptyIndexes.length > 0 ? (
                 <>
                   {filled > 0 && <Button variant="outline" className="h-9" onClick={() => verify()}>{t('detect.verifyPartial', { n: filled })}</Button>}
-                  <Button className="h-9" disabled={locked} onClick={() => sampleIndexes(emptyIndexes)}>{connection.checking ? <><Loader2 data-icon="inline-start" className="animate-spin" />{t('proxy.checking')}</> : t('detect.startSampling')}</Button>
+                  <Button className="h-9" disabled={locked} onClick={() => sampleIndexes(emptyIndexes)}>{t('detect.startSampling')}</Button>
                 </>
               ) : (
                 <Button className="h-9" disabled={filled === 0} onClick={() => verify()}>{filled === 0 ? t('detect.verifyLocked') : filled < 3 ? t('detect.verifyPartial', { n: filled }) : t('detect.verify')}</Button>

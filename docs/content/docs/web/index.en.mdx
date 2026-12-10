@@ -4,7 +4,7 @@ description: The manual and API sampling modes, the switches in the API configur
 icon: Globe
 ---
 
-The detection website [lm.ikale.io](https://lm.ikale.io) is a pure frontend app. Challenge generation, feature extraction, and ranking all run in the browser, and the reference bank is served as static files. The website only runs detection and browses the reference bank read-only. It never writes any reply to the reference bank. Your API key is sent only when a request goes out, to the API you enter or to a forwarding proxy, as the connection mode you choose decides; see [Connection](./connection.mdx).
+The detection website [lm.ikale.io](https://lm.ikale.io) is a pure frontend app. Challenge generation, feature extraction, and ranking all run in the browser, and the reference bank is served as static files. The website only runs detection and browses the reference bank read-only. It never writes any reply to the reference bank. In API mode, [this site's proxy](./connection.mdx) forwards the requests and your API key to the API you enter.
 
 "New models", next to the detection page title, lists up to five models added to the library in the last 7 days, by the browser's clock. Each model shows how many days ago it was added; hover to see the date. Models from OpenAI, Anthropic, DeepSeek, Gemini, and GLM come first, and both groups list the most recently added first. The list is hidden when no model was added in that period. It keeps to one line and shows only the leading models that fit. On narrow screens it moves below the title. Click a model name to open its library page. A model's added time is the time recorded on its earliest reference batch.
 
@@ -26,7 +26,7 @@ Before any reply is filled in, "New prompts" in the action bar replaces all thre
 | Field | Description |
 | --- | --- |
 | Base URL | Base URL or complete endpoint. An address that ends in a protocol endpoint (such as `/chat/completions`) is used as it is, an address that ends in `/v1` gets the endpoint added, and any other address gets `/v1` and the endpoint added; for an API whose base path is not `/v1`, enter the complete endpoint |
-| Model | The model name in the request. You can type it, or choose Fetch model list to call `GET /models` with the current Base URL and API key, using the selected [Connection](./connection.mdx) setting (OpenAI-compatible APIs; the Messages protocol sends `x-api-key` and `anthropic-version`). Addresses with or without `/v1`, and complete endpoints, are accepted. Results appear in a filterable list; you can still type a name. Failures (for example 401, an empty list, or a browser CORS block on a direct call) are shown under the field |
+| Model | The model name in the request. You can type it, or choose Fetch model list to call `GET /models` with the current Base URL and API key, through [this site's proxy](./connection.mdx) (OpenAI-compatible APIs; the Messages protocol sends `x-api-key` and `anthropic-version`). Addresses with or without `/v1`, and complete endpoints, are accepted. Results appear in a filterable list; you can still type a name. Failures (for example 401, an empty list, or an unavailable proxy) are shown under the field |
 | API key | Hidden by default. You can toggle it visible |
 | Reasoning effort | Can be left blank, or set to any `reasoning_effort` value that the upstream supports. If the API returns fields such as `supported_parameters`, `reasoning`, or `supported_reasoning_efforts`, those values are offered as clickable options; otherwise a built-in table maps the model name to common values (for example minimal/low/medium/high for GPT-5 and the o-series, Claude thinking models, or Gemini thinking). The table is for reference only |
 | Protocol | Chat Completions, Responses, Messages, or Gemini API |
@@ -43,9 +43,9 @@ Switches below the configuration, all on by default except "Tokenizer probe" and
 - **Tokenizer probe**: off by default. When on, it sends about 12 extra short requests while sampling (at most 22) and identifies the upstream tokenizer. The result is reference information and does not change the ranking. APIs billed per request bill these requests. See [Tokenizer probe](./tokenizer.mdx).
 - **Image mode**: off by default. When on, each prompt is sent as a PNG, and the only text in the request is a generic instruction drawn at random from several languages (such as “Follow the instructions in the image.”), so none of the prompt keywords appear. The width, font size, line spacing, margins, and shades change with every image. The model must accept image input. The reference bank was sampled with text prompts, so image mode results may deviate from text mode. The tokenizer probe still sends text.
 
-Below the switches is "Connection": Auto, Direct, This site's proxy (the default), or Own Worker. It decides whether the browser calls the API directly or sends requests through a proxy; see [Connection](./connection.mdx).
+Sampling, tokenizer probes, and model-list requests all go through this site's `/api/proxy`.
 
-The configuration and the key are saved automatically in the browser's localStorage and are restored after a reload or when you reopen the page. The profile menu supports several profiles, which you can rename, create, duplicate, and delete. "Save" only confirms the current configuration in the browser. "Export" and "Load" move a configuration between a file and the browser. An exported file contains your API key in plain text, so do not send it to anyone or upload it to cloud storage. "Connection" is a browser-level setting and does not belong to any profile.
+The configuration and the key are saved automatically in the browser's localStorage and are restored after a reload or when you reopen the page. The profile menu supports several profiles, which you can rename, create, duplicate, and delete. "Save" only confirms the current configuration in the browser. "Export" and "Load" move a configuration between a file and the browser. An exported file contains your API key in plain text, so do not send it to anyone or upload it to cloud storage.
 
 ## Reading results [#reading-results]
 
@@ -74,4 +74,4 @@ In the Simplified Chinese interface, the model detail pages for `openpangu-2.0-p
 ## Related pages
 
 - [Tokenizer probe](./tokenizer.mdx): how API detection identifies the upstream tokenizer, and how to read the result.
-- [Connection](./connection.mdx): where each of the four connection modes sends requests, and how Auto decides between a direct call and this site's proxy.
+- [Site proxy](./connection.mdx) covers supported API addresses and how your key is forwarded.

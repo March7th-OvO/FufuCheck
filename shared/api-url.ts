@@ -20,7 +20,7 @@ export function geminiEndpoint(url: URL, model: string, stream = true): string {
   return url.href
 }
 
-/** Local API targets must be reached from the user's browser rather than a cloud relay. */
+/** Detects local and private network API targets for clients that can reach them. */
 export function isLocalApiUrl(url: URL): boolean {
   const hostname = url.hostname.replace(/\.$/, '')
   if (hostname.startsWith('[')) {

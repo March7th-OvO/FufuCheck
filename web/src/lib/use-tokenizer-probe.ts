@@ -52,8 +52,8 @@ export function useTokenizerProbe() {
     setSession(idle)
   }, [discard])
 
-  /** Starts a probe over the route the sampling requests use. It runs on its own; nothing waits for it to settle. */
-  const start = useCallback((config: WebApiConfig, route: client.Route) => {
+  /** Starts a probe through the site proxy alongside sampling. */
+  const start = useCallback((config: WebApiConfig) => {
     discard()
     const controller = new AbortController()
     const frozen = { ...config }
@@ -71,7 +71,7 @@ export function useTokenizerProbe() {
           run = { steps: [], observations: [], posterior: null, verdict: null, baselineDrift: false, error: coded('The request was cancelled.', 'aborted') }
         } else {
           update({ phase: 'probing', bank })
-          run = await client.probeTokenizer(frozen, bank, route, controller.signal, next => update({ run: next }))
+          run = await client.probeTokenizer(frozen, bank, controller.signal, next => update({ run: next }))
         }
         update({ phase: 'result', bank, run, finishedAt: Date.now() })
         // An upstream without usage will not report it on the next attempt either.

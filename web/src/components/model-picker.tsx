@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { useI18n } from '@/i18n'
 import { describeError, rawMessage } from '@/lib/errors'
 import { fetchModelsForConfig } from '@/lib/model-list-client'
-import { useConnectionRoute } from '@/lib/use-connection-route'
 import type { ApiProfile, WebApiConfig } from '@/lib/config'
 import { cn } from '@/lib/utils'
 
@@ -24,7 +23,6 @@ interface Props {
 export function ModelPicker({ config, update, disabled, models, onModelsChange }: Props) {
   const i18n = useI18n()
   const { t } = i18n
-  const { resolve, checking } = useConnectionRoute()
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -36,7 +34,7 @@ export function ModelPicker({ config, update, disabled, models, onModelsChange }
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [highlight, setHighlight] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
-  const busy = disabled || loading || checking
+  const busy = disabled || loading
 
   const query = config.model.trim().toLowerCase()
   const filtered = useMemo(() => {
@@ -143,10 +141,8 @@ export function ModelPicker({ config, update, disabled, models, onModelsChange }
     setError(null)
     setFailure(null)
     try {
-      const route = await resolve(config)
       const list = await fetchModelsForConfig(
         { baseUrl, format: config.format, apiKey: config.apiKey.trim() },
-        route,
         abort.signal,
       )
       if (abort.signal.aborted) return
@@ -169,7 +165,7 @@ export function ModelPicker({ config, update, disabled, models, onModelsChange }
   }
 
   const status = error ? null
-    : loading || checking ? t('api.fetchingModels')
+    : loading ? t('api.fetchingModels')
       : models && !models.length ? t('api.modelsEmpty')
         : models ? t('api.modelsLoaded', { count: models.length })
           : null
@@ -234,7 +230,7 @@ export function ModelPicker({ config, update, disabled, models, onModelsChange }
             aria-describedby="api-fetch-models-help"
             onClick={() => { void fetchModels() }}
           >
-            {loading || checking
+            {loading
               ? <><Loader2 data-icon="inline-start" className="animate-spin" />{t('api.fetchingModels')}</>
               : models ? t('api.fetchModelsAgain') : t('api.fetchModels')}
           </Button>
