@@ -103,7 +103,7 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
   }
 
   return (
-    <article id={`sample-panel-${index}`} className="fp-card flex min-w-0 flex-col gap-3 p-4" data-warning={anomalous || undefined} aria-label={t('detect.sample', { n: index + 1 })}>
+    <article id={`sample-panel-${index}`} className={cn('fp-card flex min-w-0 flex-col gap-3 p-4', !onCollapse && 'fp-scroll-reveal')} data-warning={anomalous || undefined} aria-label={t('detect.sample', { n: index + 1 })}>
       <div className="flex h-9 items-center justify-between gap-2">
         <span className="text-card-title">{t('detect.sample', { n: index + 1 })}</span>
         <div className="flex items-center gap-1">

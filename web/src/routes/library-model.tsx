@@ -282,7 +282,7 @@ function SampleReply({ row: { batch, sample }, index }: { row: ReferenceEntry; i
   const collectedAt = sample.finished_at ?? sample.started_at
 
   return (
-    <article className="fp-card flex min-w-0 flex-col gap-3 p-4">
+    <article className="fp-card fp-scroll-reveal flex min-w-0 flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-meta text-muted-foreground">
           {t('library.replyN', { n: index + 1 })} · {t('detect.numbers', { count: client.parseNumbers(sample.text).length })} / {number(sample.expected_count)} · {collectedAt ? t('library.collectedAt', { date: date(collectedAt) }) : t('library.noDate')} · {channel}

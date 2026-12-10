@@ -113,7 +113,7 @@ export function ApiConfigPanel({ open, onOpenChange, config, update, profileMana
       ref={containerRef}
       open={open}
       onOpenChange={next => { setShowKey(false); onOpenChange(next) }}
-      className="fp-card rr-block scroll-mt-20"
+      className="fp-card fp-scroll-reveal rr-block scroll-mt-20"
       aria-label={t('api.title')}
     >
       <input

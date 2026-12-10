@@ -82,7 +82,7 @@ export default function LibraryRoute() {
 
       {models.length ? (
         <>
-          <div className="fp-card hidden overflow-hidden md:block">
+          <div className="fp-card fp-scroll-reveal hidden overflow-hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -98,9 +98,9 @@ export default function LibraryRoute() {
               </TableBody>
             </Table>
           </div>
-          <ul className="fp-card overflow-hidden md:hidden">
+          <ul className="fp-card overflow-clip md:hidden">
             {models.map(m => (
-              <li key={m.id} className="border-t border-border first:border-t-0">
+              <li key={m.id} className="fp-scroll-reveal border-t border-border first:border-t-0">
                 <Link to={`/library/${encodeURIComponent(m.id)}`} className="flex min-h-14 items-center justify-between gap-4 px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring">
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="text-body font-medium [overflow-wrap:anywhere]">{m.display_name}</span>

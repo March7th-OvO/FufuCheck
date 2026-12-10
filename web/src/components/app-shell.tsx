@@ -24,10 +24,14 @@ import type { Bank } from '@lmfpd/shared/types'
 
 const { commit, time: buildTime } = __BUILD__
 
-function ThemeToggle() {
+type StartSurfaceTransition = (update: () => void, decorate: (root: HTMLElement) => () => void) => void
+
+function ThemeToggle({ startSurfaceTransition }: { startSurfaceTransition: StartSurfaceTransition }) {
   const { t } = useI18n()
   const { theme, setTheme } = useTheme()
+  const trigger = useRef<HTMLButtonElement>(null)
   const [mounted, setMounted] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => setMounted(true), [])
   const options = [
     { value: 'light', label: t('app.themeLight'), icon: Sun },
@@ -37,17 +41,48 @@ function ThemeToggle() {
   const selected = options.find(option => mounted && option.value === theme) ?? options[2]
   const Icon = selected.icon
   const label = t('app.toggleTheme', { theme: selected.label })
+
+  function changeTheme(value: string) {
+    const button = trigger.current
+    const dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    if (!button || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        || dark === document.documentElement.classList.contains('dark')) {
+      setTheme(value)
+      return
+    }
+
+    const { left, top, width, height } = button.getBoundingClientRect()
+    const x = left + width / 2
+    const y = top + height / 2
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+    // Use twice the viewport width. On very tall screens, extend only far enough to reach the last corner.
+    const farthestCorner = Math.hypot(Math.max(x, viewportWidth - x), Math.max(y, viewportHeight - y))
+    const radius = Math.ceil(Math.max(viewportWidth * 2, farthestCorner))
+
+    startSurfaceTransition(() => setTheme(value), root => {
+      root.dataset.themeReveal = ''
+      root.style.setProperty('--fp-theme-origin', `${x}px ${y}px`)
+      root.style.setProperty('--fp-theme-radius', `${radius}px`)
+      return () => {
+        delete root.dataset.themeReveal
+        root.style.removeProperty('--fp-theme-origin')
+        root.style.removeProperty('--fp-theme-radius')
+      }
+    })
+  }
+
   return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger render={<DropdownMenuTrigger render={<Button variant="ghost" size="icon-lg" aria-label={label} />} />}>
+    <DropdownMenu onOpenChange={setMenuOpen}>
+      <Tooltip disabled={menuOpen} disableHoverablePopup>
+        <TooltipTrigger render={<DropdownMenuTrigger render={<Button ref={trigger} variant="ghost" size="icon-lg" aria-label={label} />} />}>
           <Icon data-icon="inline-start" />
         </TooltipTrigger>
         <TooltipContent>{label}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="min-w-40">
         <DropdownMenuGroup>
-          <DropdownMenuRadioGroup value={selected.value} onValueChange={setTheme} aria-label={t('app.theme')}>
+          <DropdownMenuRadioGroup value={selected.value} onValueChange={changeTheme} aria-label={t('app.theme')}>
             {options.map(option => (
               <DropdownMenuRadioItem key={option.value} value={option.value}>
                 <option.icon />
@@ -100,12 +135,13 @@ export function AppShell({ detect }: { detect: ReactNode }) {
   const { smooth, reduced } = useMotionPreset()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const pageTransition = useRef<ViewTransition | null>(null)
+  const activeTransition = useRef<{ transition: ViewTransition; cleanup: () => void } | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const [indicator, setIndicator] = useState<{ x: number; width: number } | null>(null)
   useEffect(() => () => {
-    pageTransition.current?.skipTransition()
-    delete document.documentElement.dataset.pageDirection
+    activeTransition.current?.transition.skipTransition()
+    activeTransition.current?.cleanup()
+    activeTransition.current = null
   }, [])
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -127,6 +163,22 @@ export function AppShell({ detect }: { detect: ReactNode }) {
     { to: '/library', label: t('app.library'), end: false },
   ]
 
+  // Route changes and theme changes share the root snapshot and its temporary styling.
+  const startSurfaceTransition: StartSurfaceTransition = (update, decorate) => {
+    activeTransition.current?.transition.skipTransition()
+    activeTransition.current?.cleanup()
+    const cleanup = decorate(document.documentElement)
+    const transition = document.startViewTransition(() => flushSync(update))
+    activeTransition.current = { transition, cleanup }
+    const clear = () => {
+      if (activeTransition.current?.transition !== transition) return
+      activeTransition.current = null
+      cleanup()
+    }
+    void transition.ready.catch(() => {})
+    void transition.finished.then(clear, clear)
+  }
+
   function navigatePage(event: MouseEvent<HTMLAnchorElement>, to: string) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const fromLibrary = pathname.startsWith('/library')
@@ -134,19 +186,10 @@ export function AppShell({ detect }: { detect: ReactNode }) {
     if (fromLibrary === toLibrary || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition) return
 
     event.preventDefault()
-    pageTransition.current?.skipTransition()
-    document.documentElement.dataset.pageDirection = toLibrary ? 'forward' : 'back'
-    const transition = document.startViewTransition(() => {
-      flushSync(() => navigate(to))
+    startSurfaceTransition(() => navigate(to), root => {
+      root.dataset.pageDirection = toLibrary ? 'forward' : 'back'
+      return () => { delete root.dataset.pageDirection }
     })
-    pageTransition.current = transition
-    const clear = () => {
-      if (pageTransition.current !== transition) return
-      pageTransition.current = null
-      delete document.documentElement.dataset.pageDirection
-    }
-    void transition.ready.catch(() => {})
-    void transition.finished.then(clear, clear)
   }
 
   return (
@@ -183,7 +226,7 @@ export function AppShell({ detect }: { detect: ReactNode }) {
               <span>Star</span>
             </a>
             <LanguageMenu />
-            <ThemeToggle />
+            <ThemeToggle startSurfaceTransition={startSurfaceTransition} />
           </div>
         </div>
       </header>
@@ -195,7 +238,7 @@ export function AppShell({ detect }: { detect: ReactNode }) {
           {pathname !== '/' && <Suspense fallback={null}><Outlet /></Suspense>}
         </BankBoundary>
       </main>
-      <footer className="fp-footer text-meta text-muted-foreground">
+      <footer className="fp-footer fp-scroll-reveal text-meta text-muted-foreground">
         <p>
           {t('app.footer')}{' '}
           <a href={docsHref(locale, 'disclaimer')} className="underline underline-offset-2 hover:text-foreground">{t('app.disclaimer')}</a>

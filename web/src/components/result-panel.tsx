@@ -51,7 +51,7 @@ export function ResultPanel({ result, palette, anomalous, mode, onReplacePrompts
   const rows = all ? result.results : result.results.slice(0, VISIBLE)
 
   return (
-    <section className="flex flex-col gap-6" aria-labelledby="result-title">
+    <section className="fp-scroll-reveal flex flex-col gap-6" aria-labelledby="result-title">
       <h2 id="result-title" className="text-section-title">{t('detect.result')}</h2>
       <div className="fp-card flex flex-col gap-1 overflow-hidden p-4">
         {unscorable ? (

@@ -412,7 +412,7 @@ export default function DetectRoute() {
         <Segmented label={t('detect.modeLabel')} value={mode} onChange={changeMode} disabled={locked} options={[{ value: 'manual', label: t('detect.modeManual') }, { value: 'api', label: t('detect.modeApi') }]} />
       </div>
 
-      <aside className="fp-cli-panel relative isolate overflow-hidden" aria-label={t('detect.cliTitle')}>
+      <aside className="fp-cli-panel fp-scroll-reveal relative isolate overflow-hidden" aria-label={t('detect.cliTitle')}>
         <PixelShader effect="rain" className="absolute inset-0 -z-10 text-muted-foreground/30 [mask-image:linear-gradient(90deg,transparent_25%,#000_70%)]" />
         <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-x-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -446,7 +446,7 @@ export default function DetectRoute() {
           animate={{ height: 'auto', opacity: 1, marginBottom: 0 }}
           exit={{ height: 0, opacity: 0, marginBottom: -24 }}
           transition={snappy}
-          className="shrink-0 overflow-hidden"
+          className="shrink-0 overflow-clip"
         >
           <ApiConfigPanel containerRef={apiConfigRef} open={apiConfigOpen} onOpenChange={setApiConfigOpen} config={config} update={update} profileManager={profileManager} disabled={locked} />
         </motion.div>}
