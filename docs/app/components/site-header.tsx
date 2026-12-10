@@ -4,7 +4,7 @@ import { Menu } from '@base-ui/react/menu'
 import { Check, GitBranch, Languages, Monitor, Moon, Star, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { markStarVisited } from '../../../web/src/lib/star'
-import brandLogo from '../../../web/src/assets/branding/logo.webp'
+import { SiteBrand } from '../../../web/src/components/site-brand'
 import type { Locale } from '@/lib/i18n'
 import { siteText } from '@/lib/layout.shared'
 import { appUrl, docsBase, repositoryUrl } from '@/lib/shared'
@@ -87,11 +87,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="fp-topbar">
       <div className="fp-topbar-inner">
         <Link to={home} className="fp-brand">
-          <img src={brandLogo} alt="" width={32} height={32} className="fp-brand-mark" />
-          <span className="fp-brand-text">
-            <span className="fp-brand-title">Dubias</span>
-            <span className="fp-brand-byline">{text.brandLine}</span>
-          </span>
+          <SiteBrand />
         </Link>
         <nav ref={navRef} className="fp-nav" aria-label={text.navigation}>
           <a href={`${appUrl}#/`}>{text.detect}</a>

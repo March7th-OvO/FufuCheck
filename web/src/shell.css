@@ -6,9 +6,9 @@
 /* Brand and the detector download progress share the left cell of the web top bar. */
 .fp-topbar-start { display: flex; align-items: center; gap: 1rem; min-width: 0; justify-self: start; }
 .fp-brand-text { display: flex; flex-direction: column; }
-.fp-brand-mark { flex-shrink: 0; width: 32px; height: 32px; object-fit: contain; }
-.fp-brand-title { font-family: var(--font-brand-title); font-size: .875rem; line-height: 1.25; font-weight: 500; white-space: nowrap; }
-.fp-brand-byline { font-family: var(--font-brand-byline); font-size: .75rem; line-height: 1rem; font-weight: 400; color: color-mix(in oklab, var(--foreground) 70%, transparent); }
+.fp-brand-mark { flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius); object-fit: contain; }
+.fp-brand-title { font-family: var(--font-brand-title); font-size: 1.0625rem; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+.fp-brand-byline { font-family: var(--font-brand-byline); font-size: .6875rem; line-height: 1rem; font-weight: 400; color: color-mix(in oklab, var(--foreground) 70%, transparent); white-space: nowrap; }
 .fp-repository-link { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem; border-radius: var(--radius); color: var(--muted-foreground); font-size: .75rem; white-space: nowrap; text-decoration: none; }
 .fp-repository-link:hover { color: var(--foreground); background: var(--accent); }
 .fp-repository-star { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; height: 2rem; padding: 0 .625rem; border: 1px solid color-mix(in oklab, var(--star) 35%, var(--border)); border-radius: var(--radius); background: color-mix(in oklab, var(--star) 8%, transparent); color: var(--star); font-size: .75rem; font-weight: 500; white-space: nowrap; text-decoration: none; outline: none; transition: background-color .15s, border-color .15s; }
@@ -29,6 +29,11 @@
   .fp-topbar-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 56px 32px; }
   .fp-nav { grid-column: 1 / -1; grid-row: 2; }
   .fp-topbar-actions { grid-column: 2; grid-row: 1; }
+  /* Compact the wordmark and gaps on the narrowest phones so all three header actions retain 44px targets. */
+  .fp-brand { gap: clamp(.25rem, calc(10vw - 1.75rem), .5rem); }
+  .fp-brand-title { font-size: clamp(.9375rem, calc(5vw - 1px), 1.0625rem); }
+  .fp-brand-byline { font-size: clamp(.625rem, 3.125vw, .6875rem); }
+  .fp-topbar-inner .fp-topbar-actions { column-gap: clamp(0px, calc(10vw - 2rem), .25rem); }
   /* The Star entry opens the same repository, so the brand keeps its width. */
   .fp-repository-link { display: none; }
 }

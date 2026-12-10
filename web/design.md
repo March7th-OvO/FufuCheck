@@ -1,7 +1,7 @@
 ---
 name: dubias-design
 description: 用于 Dubias 的网页工具界面（多卡片工作台、数据长列表、主从浏览）、文档站长文页、浏览器导出的结果图片和链接预览图。读者是逐条核对数字、标识符和百分比的技术用户；目标是中性灰阶表面、单一蓝色强调、像素指纹装饰和无回弹弹簧动效，中英文混排，浅色与深色主题。
-version: "2026-12-10.1"
+version: "2026-12-10.2"
 ---
 
 ## 1. 范围与优先级
@@ -17,7 +17,7 @@ version: "2026-12-10.1"
 读者在桌面上连续比较数字、模型标识符和百分比，也会在手机上查看结论；熟悉 API 术语；界面会出现中英文混排的标识符和原文。
 
 - [SHOULD] 工具页以壁纸作为唯一大面积彩色背景，组件表面、正文和边框使用中性的主题 token。`--primary` 蓝色用于主要操作、选中状态、焦点环、当前导航下划线、链接和置信度条。
-- [MUST] 网站图标和顶栏品牌标识使用用户提供的透明底圆形侦探插画，保留原图构图和原色，不像素化。2048×2048px 透明主图放在 `web/public/branding/logo.png`；顶栏使用 `web/src/assets/branding/logo.webp`，显示为 32×32px，保留透明区域，不加底色或裁切。检测站和文档站使用同一份资源。（来源：2026-10-30 用户提供插画，要求透明底、网页图标和 README 居中大图。）
+- [MUST] 检测站与文档站共用用户提供的 `SandroneLOGO.jpg` 衍生资源。顶栏头像以 64×64px WebP 供图，显示为 32×32px，保留原构图和色彩。页签图标提供 16×16px、32×32px 的 ICO 和 64×64px 的 PNG，触屏主屏幕图标用 180×180px 的 PNG。资源位于 `web/src/assets/branding/`。
 - [MUST] 加载、等待和空状态继续使用 `PixelShader` 的像素效果，颜色取 muted-foreground。
 - [MUST] 动效是空间连续、无回弹的弹簧：卡片在原位伸缩，导航下划线和列表项平移到新位置。
 - [SHOULD] 工具页高度由内容决定，不放全屏宣传区或插画。（决策：这是工具页，不是营销页。来源：项目初版设计决策。）
@@ -32,7 +32,7 @@ version: "2026-12-10.1"
 - [SHOULD] 640px 以下顶栏改为 88px 双行（56px 加 32px），主导航排在第二行，仓库入口隐藏，由指向同一仓库的 Star 入口代替；1024px 以下仓库入口和 Star 入口只显示图标。
 - [SHOULD] Star 入口 `fp-repository-star` 高 32px，`star` 色图标与 `text-meta` 500 字重文字，边框为 35% `star` 混入 `border`。工具页底色用 `star` 与玻璃表面统一透明度，文档页底色用 8% `star`。（来源：2026-10-06 用户要求加入 Star 入口。）
 - [MUST] 768px 以下，顶栏右侧的图标按钮（仓库入口除外）至少 44×44px；Star 入口在这一宽度去掉边框和底色，只保留 `star` 色图标。
-- [MUST] 品牌标识 `fp-brand`：左侧 32px 像素指纹 `fp-brand-mark`（muted-foreground），右侧两行文字，上行 `fp-brand-title`，下行 `fp-brand-byline`。
+- [MUST] 品牌标识 `fp-brand` 左侧为 32px 圆角头像 `fp-brand-mark`，右侧为两行左对齐文字。`fp-brand-title` 用 17px 半粗字重，`fp-brand-byline` 用 11px 常规字重和次要文字色。很窄的手机视口逐渐将标题和署名缩到 15px 和 10px，并收紧两组控件的间距。
 - [SHOULD] 检测站顶栏左栏 `fp-topbar-start` 依次放品牌标识和检测器下载进度 `DetectorProgress`，间隔 16px。下载开始 300ms 后仍未完成才显示进度，缓存命中时不显示。1280px 起：94px 宽的 `ProgressCells`，后接 `text-meta` muted 文字“检测器 已下载 / 总量 MB”。完成后格子全满，后接 success 色 `CircleCheck` 和“检测器已就绪”，1.6 秒后淡出。失败时去掉格子，显示 destructive 色 `CircleAlert`、失败文字和 ghost `xs` 重试按钮。1280px 以下，进度改为顶栏上边缘的 2px muted-foreground 横线，按已下载比例 `scaleX`；失败时不显示。检查方法：1280px 下五种语言的加载、就绪、失败三种状态，进度右缘都在主导航左缘以左。（来源：2026-10-11 用户要求进入网页时在品牌旁异步显示检测器下载进度。）
 - [SHOULD] 当前导航项用 2px primary 下划线 `fp-nav-indicator` 标出，下划线只在导航容器内横移。指向另一个站点的导航项是普通整页链接，不参与下划线动画。
 - [MUST] 主题菜单是“浅色 / 深色 / 跟随系统”三项单选，标出当前项，默认跟随系统；切换主题或语言不清除页面上已输入的内容。
@@ -253,7 +253,7 @@ version: "2026-12-10.1"
 | 品牌标识 | `BrandIcon` | `web/src/components/brand-icon.tsx` | `Segmented` 选项、`ModelChip` | 已实现 |
 | 模型链接 | `ModelChip`（`id` `title`） | `web/src/components/model-chip.tsx` | 指向样本库详情的模型小方块：新增模型列表、最相近的指纹 | 已实现 |
 | 指纹色图 | `FingerprintPalette`（`cells` `label`）；`fp-result-palette` `fp-library-header` `fp-library-palette` | `web/src/components/fingerprint-palette.tsx`、`web/src/index.css` | 结果摘要卡片、样本库详情页头 | 已实现 |
-| 网站标识 | 透明插画、`fp-brand-mark` | `web/public/branding/logo.png`、`web/src/assets/branding/` | 网站图标、工具页和文档页顶栏 | 已实现 |
+| 网站标识 | `SiteBrand`、`fp-brand-mark`、页签图标 | `web/src/components/site-brand.tsx`、`web/src/assets/branding/` | 网站图标、工具页和文档页顶栏 | 已实现 |
 | 浮层 | `Dialog` `DropdownMenu` `Tooltip` `Sonner` `toastWithStar`（`fp-star-toast`） `DisclaimerDialog` | `web/src/components/ui/`、`web/src/components/star-prompt.tsx`、`web/src/components/disclaimer-dialog.tsx` | 详情、菜单、提示、toast、首次访问须知 | 已实现 |
 | 数据反馈 | `Table` `Badge` `Empty` `Skeleton` `Alert`（`default` `warning` `destructive`） `Separator` | `web/src/components/ui/` | 表格、状态、空状态、警告 | 已实现 |
 | 工作台组件 | `SampleCard` `SampleStrip` `StateBadge` `toneClass` `ResultPanel` `ConfidenceBar` `AnimatedPercent` `ApiConfigPanel` `RecentModels` | `web/src/components/` | 多卡片工作台 | 已实现 |

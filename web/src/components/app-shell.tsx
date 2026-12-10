@@ -12,7 +12,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { PixelShader } from '@/components/pixel-shader'
 import { DetectorProgress } from '@/components/detector-progress'
 import { DisclaimerDialog } from '@/components/disclaimer-dialog'
-import brandLogo from '@/assets/branding/logo.webp'
+import { SiteBrand } from '@/components/site-brand'
 import { LOCALES, useI18n, type Locale } from '@/i18n'
 import { useMotionPreset } from '@/lib/motion'
 import { BankContext } from '@/lib/bank-context'
@@ -198,11 +198,7 @@ export function AppShell({ detect }: { detect: ReactNode }) {
         <div className="fp-topbar-inner">
           <div className="fp-topbar-start">
             <NavLink to="/" onClick={event => navigatePage(event, '/')} className="fp-brand">
-              <img src={brandLogo} alt="" width={32} height={32} className="fp-brand-mark" />
-              <span className="fp-brand-text">
-                <span className="fp-brand-title">{t('app.name')}</span>
-                <span className="fp-brand-byline">by Ikaleio</span>
-              </span>
+              <SiteBrand />
             </NavLink>
             <DetectorProgress />
           </div>
