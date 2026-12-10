@@ -1,0 +1,14 @@
+/* design.md「动效」：useScrollReveal（web/src/lib/use-scroll-reveal.ts）的入场样式 */
+[data-reveal="pending"] { opacity: 0; transform: translateY(16px); }
+[data-reveal="in"] {
+  transition:
+    opacity 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--fp-reveal-delay, 0ms),
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--fp-reveal-delay, 0ms);
+}
+/* Keyboard focus shows the item at once. */
+[data-reveal="pending"]:focus-within { opacity: 1; transform: none; }
+/* The table container scrolls horizontally; keep offset rows from adding a vertical scrollbar. */
+[data-slot="table-container"]:has([data-reveal]) { overflow-y: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+}

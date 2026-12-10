@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type Ref } from 'react'
 import { Link } from 'react-router'
 import { ChevronDown, Download } from 'lucide-react'
 import { toast } from 'sonner'
@@ -13,6 +13,7 @@ import { useLoadedBank } from '@/lib/bank-context'
 import { useI18n } from '@/i18n'
 import * as client from '@/lib/client'
 import { describeError } from '@/lib/errors'
+import { useScrollReveal } from '@/lib/use-scroll-reveal'
 import type { BankModel } from '@lmfpd/shared/types'
 
 type Sort = 'updated' | 'samples' | 'name'
@@ -37,6 +38,7 @@ export default function LibraryRoute() {
     return list.sort((a, b) => order(a, b) || a.display_name.localeCompare(b.display_name))
   }, [bank, query, families, sort])
   const filtered = Boolean(query || families.length)
+  const reveal = useScrollReveal()
 
   return (
     <div className="fp-page-wide">
@@ -82,7 +84,7 @@ export default function LibraryRoute() {
 
       {models.length ? (
         <>
-          <div className="fp-card fp-scroll-reveal hidden overflow-hidden md:block">
+          <div className="fp-card hidden overflow-hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -94,13 +96,13 @@ export default function LibraryRoute() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {models.map(m => <ModelRow key={m.id} model={m} />)}
+                {models.map(m => <ModelRow key={m.id} model={m} ref={reveal(m.id)} />)}
               </TableBody>
             </Table>
           </div>
           <ul className="fp-card overflow-clip md:hidden">
             {models.map(m => (
-              <li key={m.id} className="fp-scroll-reveal border-t border-border first:border-t-0">
+              <li key={m.id} ref={reveal(m.id)} className="border-t border-border first:border-t-0">
                 <Link to={`/library/${encodeURIComponent(m.id)}`} className="flex min-h-14 items-center justify-between gap-4 px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring">
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="text-body font-medium [overflow-wrap:anywhere]">{m.display_name}</span>
@@ -126,11 +128,11 @@ export default function LibraryRoute() {
   )
 }
 
-function ModelRow({ model }: { model: BankModel }) {
+function ModelRow({ model, ref }: { model: BankModel, ref?: Ref<HTMLTableRowElement> }) {
   const { t, number } = useI18n()
   const link = useRef<HTMLAnchorElement>(null)
   return (
-    <TableRow className="h-12 cursor-pointer focus-within:bg-muted" onClick={event => {
+    <TableRow ref={ref} className="h-12 cursor-pointer focus-within:bg-muted" onClick={event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       if ((event.target as Element).closest('a, button, input') || window.getSelection()?.toString()) return
       link.current?.click()

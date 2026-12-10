@@ -198,7 +198,8 @@ version: "2026-12-10.1"
 - [SHOULD] 置信度条用 `scaleX` 做动画，不逐帧修改宽度；按钮、徽标和 Tabs 不用 `transition-all`。
 - [SHOULD] 工具页之间切换用原生 View Transition 横向平移 300ms：前进向左，返回向右，顶栏不动；切换后回到顶部；浏览器不支持时直接切换。
 - [SHOULD] 手动切换浅色与深色时，新主题从顶栏主题按钮的中心以圆形向外展开，用时 560ms。圆半径为视口宽度的两倍，特别狭长的竖屏至少覆盖最远角。
-- [SHOULD] 工具页用 `fp-scroll-reveal` 为提示条、配置区、样本卡片、结果区、样本库内容和页脚做随滚动渐入。区块从进入可滚动区域的前 96px 内由透明转为完整显示，同时向上移动 10px。焦点进入时立即完整显示。浏览器缺少滚动动画支持时直接显示。
+- [SHOULD] 样本库列表的每个模型行用 `useScrollReveal` 入场：首次进入视口时从透明、下移 16px 过渡到完整显示，用时 450ms，缓动 `cubic-bezier(0.22, 1, 0.36, 1)`；同批进入的行从上到下每项错开 60ms，延迟最多 240ms。每行只播放一次，回滚、搜索、筛选和排序都不重播。焦点进入时立即完整显示。（来源：2026-12-10 用户要求样本库卡片做一次性滚动入场。）
+- [SHOULD] 工具页用 `fp-scroll-reveal` 为提示条、配置区、样本卡片、结果区、样本库详情内容和页脚做随滚动渐入。区块从进入可滚动区域的前 96px 内由透明转为完整显示，同时向上移动 10px。焦点进入时立即完整显示。浏览器缺少滚动动画支持时直接显示。
 - [SHOULD] 列表首批最多 8 项，每项错开 60ms（`listStagger`、`listItem`）；展开的后续项不错开。
 - [SHOULD] 卡片和它的详情不共享 `layoutId`，详情只在原位做高度展开。
 - [SHOULD] 卡片里的参考原文被替换时，卡片按位置保留，原文在原位用 `smooth` 交叉淡入：旧文字上移 8px、模糊 4px 后淡出，新文字从下方 8px、模糊 4px 进入；多张卡片按顺序错开 60ms。触发替换的按钮图标每次用 `smooth` 转半圈。（来源：2026-10-06 用户要求替换提示词时加过渡动画。）
@@ -257,7 +258,7 @@ version: "2026-12-10.1"
 | 数据反馈 | `Table` `Badge` `Empty` `Skeleton` `Alert`（`default` `warning` `destructive`） `Separator` | `web/src/components/ui/` | 表格、状态、空状态、警告 | 已实现 |
 | 工作台组件 | `SampleCard` `SampleStrip` `StateBadge` `toneClass` `ResultPanel` `ConfidenceBar` `AnimatedPercent` `ApiConfigPanel` `RecentModels` | `web/src/components/` | 多卡片工作台 | 已实现 |
 | 证据详情 | `TokenizerCard` `TokenizerStripButton` `TokenizerDetails` `ModelCheck`；`fp-custom-tokenizer-candidates` | `web/src/components/tokenizer-panel.tsx`、`web/src/components/tokenizer-claim.tsx`、`web/src/index.css` | 两列证据详情 | 已实现 |
-| 动效 | `spring` `useMotionPreset` `listStagger` `listItem` `fp-scroll-reveal` | `web/src/lib/motion.ts`、`web/src/index.css` | 所有动画 | 已实现 |
+| 动效 | `spring` `useMotionPreset` `listStagger` `listItem` `fp-scroll-reveal` `useScrollReveal`（`data-reveal`） | `web/src/lib/motion.ts`、`web/src/index.css`、`web/src/lib/use-scroll-reveal.ts`、`web/src/scroll-reveal.css` | 所有动画 | 已实现 |
 | 推荐标记 | `RecommendMark`（`fp-recommend`） | `web/src/components/recommend-mark.tsx`、`web/src/index.css` | 推荐选项、推荐设置、推荐取值 | 已实现 |
 | 下载进度 | `DetectorProgress` `ProgressCells`（`value` `active` `label`） `downloadFraction` `downloadBytes`；`fp-progress-cells` `fp-detector-progress` | `web/src/components/detector-progress.tsx`、`web/src/index.css` | 顶栏检测器下载、计算等待下载 | 已实现 |
 | 像素装饰 | `PixelShader`（`effect` `cell` `image`） `PixelSpinner` `fp-pixel` | `web/src/components/pixel-shader.tsx`、`web/src/lib/pixel-effects.ts`、`web/src/lib/pixel-renderer.ts`、`web/src/shell.css` | 链接预览图、加载、等待、空状态 | 已实现 |
