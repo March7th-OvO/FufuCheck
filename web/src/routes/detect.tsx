@@ -14,7 +14,6 @@ import { Segmented } from '@/components/segmented'
 import { useLoadedBank } from '@/lib/bank-context'
 import { RecentModels } from '@/components/recent-models'
 import { ResultPanel } from '@/components/result-panel'
-import { SponsorLink } from '@/components/sponsor-link'
 import { SampleCard, SampleStrip, isBusyState, type Mode, type SampleUI } from '@/components/sample-card'
 import { TokenizerCard, TokenizerDetails, TokenizerStripButton } from '@/components/tokenizer-panel'
 import { useI18n } from '@/i18n'
@@ -434,21 +433,18 @@ export default function DetectRoute() {
             <Copy className="size-3.5 shrink-0" aria-hidden="true" />
           </button>
         </div>
-        <div className="fp-cli-resources">
-          <SponsorLink slot="promo" />
-          <span className="fp-cli-links">
-            <a href={docsHref(i18n.locale, 'cli/detect')} target="_blank" rel="noopener noreferrer" className="fp-cli-link">
-              <span className="sm:hidden">{t('detect.cliGuideShort')}</span>
-              <span className="hidden sm:inline">{t('detect.cliGuide')}</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-            <a href={docsHref(i18n.locale, 'sdk')} target="_blank" rel="noopener noreferrer" className="fp-cli-link" title={t('detect.sdkDescription')}>
-              <span className="sm:hidden">SDK</span>
-              <span className="hidden sm:inline">{t('detect.sdkGuide')}</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          </span>
-        </div>
+        <span className="fp-cli-links">
+          <a href={docsHref(i18n.locale, 'cli/detect')} target="_blank" rel="noopener noreferrer" className="fp-cli-link">
+            <span className="sm:hidden">{t('detect.cliGuideShort')}</span>
+            <span className="hidden sm:inline">{t('detect.cliGuide')}</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+          <a href={docsHref(i18n.locale, 'sdk')} target="_blank" rel="noopener noreferrer" className="fp-cli-link" title={t('detect.sdkDescription')}>
+            <span className="sm:hidden">SDK</span>
+            <span className="hidden sm:inline">{t('detect.sdkGuide')}</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+        </span>
       </aside>
 
       <AnimatePresence initial={false}>
