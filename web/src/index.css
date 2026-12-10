@@ -62,8 +62,8 @@ body::before, body::after { content: ""; position: fixed; inset: 0; pointer-even
 body::before { z-index: -2; background: url("./assets/SandronePaper01.jpg") center / cover no-repeat; filter: brightness(90%); }
 body::after { z-index: -1; background: var(--wallpaper-veil); }
 
-/* Blur shared surfaces once. Nested controls use translucent fills over the same blurred backdrop. */
-:is(.fp-topbar, .fp-footer, .fp-cli-panel, .fp-card, .fp-star-toast, .bg-popover, [data-slot="alert"], [data-sonner-toast]) {
+/* Bars and overlays frost the backdrop. Card fills let the wallpaper show through sharply. */
+:is(.fp-topbar, .fp-footer, .fp-cli-panel, .fp-star-toast, .bg-popover, [data-slot="alert"], [data-sonner-toast]) {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
