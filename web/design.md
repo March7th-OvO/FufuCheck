@@ -16,7 +16,7 @@ version: 2026-12-10
 
 读者在桌面上连续比较数字、模型标识符和百分比，也会在手机上查看结论；熟悉 API 术语；界面会出现中英文混排的标识符和原文。
 
-- [SHOULD] 中性工具感：表面、文字和边框只用零彩度灰阶 token；`--primary` 蓝色只出现在主要操作、焦点环、当前导航下划线、链接和置信度条上。（决策：突出检测任务，不复制已有产品界面。来源：项目初版设计决策。）
+- [SHOULD] 工具页以壁纸作为唯一大面积彩色背景，组件表面、正文和边框使用中性的主题 token。`--primary` 蓝色用于主要操作、选中状态、焦点环、当前导航下划线、链接和置信度条。
 - [MUST] 网站图标和顶栏品牌标识使用用户提供的透明底圆形侦探插画，保留原图构图和原色，不像素化。2048×2048px 透明主图放在 `web/public/branding/logo.png`；顶栏使用 `web/src/assets/branding/logo.webp`，显示为 32×32px，保留透明区域，不加底色或裁切。检测站和文档站使用同一份资源。（来源：2026-10-30 用户提供插画，要求透明底、网页图标和 README 居中大图。）
 - [MUST] 加载、等待和空状态继续使用 `PixelShader` 的像素效果，颜色取 muted-foreground。
 - [MUST] 动效是空间连续、无回弹的弹簧：卡片在原位伸缩，导航下划线和列表项平移到新位置。
@@ -30,7 +30,7 @@ version: 2026-12-10
 
 - [MUST] 工具页和文档页共用顶栏 `fp-topbar`：桌面高 56px，三栏网格，左侧品牌标识，中间主导航，右侧仓库入口、Star 入口、语言切换和主题菜单。
 - [SHOULD] 640px 以下顶栏改为 88px 双行（56px 加 32px），主导航排在第二行，仓库入口隐藏，由指向同一仓库的 Star 入口代替；1024px 以下仓库入口和 Star 入口只显示图标。
-- [SHOULD] Star 入口 `fp-repository-star` 高 32px，`star` 色图标与 `text-meta` 500 字重文字，边框为 35% `star` 混入 `border`，底色为 8% `star`。（决策：在仓库入口旁给出一个低调的 Star 入口。来源：2026-10-06 用户要求。）
+- [SHOULD] Star 入口 `fp-repository-star` 高 32px，`star` 色图标与 `text-meta` 500 字重文字，边框为 35% `star` 混入 `border`。工具页底色用 `star` 与玻璃表面统一透明度，文档页底色用 8% `star`。（来源：2026-10-06 用户要求加入 Star 入口。）
 - [MUST] 768px 以下，顶栏右侧的图标按钮（仓库入口除外）至少 44×44px；Star 入口在这一宽度去掉边框和底色，只保留 `star` 色图标。
 - [MUST] 品牌标识 `fp-brand`：左侧 32px 像素指纹 `fp-brand-mark`（muted-foreground），右侧两行文字，上行 `fp-brand-title`，下行 `fp-brand-byline`。
 - [SHOULD] 检测站顶栏左栏 `fp-topbar-start` 依次放品牌标识和检测器下载进度 `DetectorProgress`，间隔 16px。下载开始 300ms 后仍未完成才显示进度，缓存命中时不显示。1280px 起：94px 宽的 `ProgressCells`，后接 `text-meta` muted 文字“检测器 已下载 / 总量 MB”。完成后格子全满，后接 success 色 `CircleCheck` 和“检测器已就绪”，1.6 秒后淡出。失败时去掉格子，显示 destructive 色 `CircleAlert`、失败文字和 ghost `xs` 重试按钮。1280px 以下，进度改为顶栏上边缘的 2px muted-foreground 横线，按已下载比例 `scaleX`；失败时不显示。检查方法：1280px 下五种语言的加载、就绪、失败三种状态，进度右缘都在主导航左缘以左。（来源：2026-10-11 用户要求进入网页时在品牌旁异步显示检测器下载进度。）
@@ -166,6 +166,9 @@ version: 2026-12-10
 - [SHOULD] 页面容器左右内边距：640px 以下 16px，640px 起 24px，1024px 起 32px；顶栏内容区相同。最大宽度 1440px。
 - [SHOULD] 区块间隔 24px；卡片间隔和卡片内边距 16px；卡片内的组间隔 12px；行内元素间隔 8px。
 - [SHOULD] 卡片用 `--radius-card`，控件、代码块和提示框用 `--radius`，徽标用 `--radius-badge`；边框为 1px `--border`。普通卡片不加阴影，只有浮层使用 `--shadow-overlay`。
+- [SHOULD] 工具页全屏壁纸使用 `web/src/assets/SandronePaper01.jpg`，固定在视口后方，居中铺满，图片亮度为 90%。图片上层使用主题底色薄罩，以维持未放在卡片内的文字对比度。素材由用户指定，组件表面由 `data-fp-wallpaper` 启用。
+- [SHOULD] 工具页卡片、顶栏、页脚、移动操作栏和浮层用 24px 背景模糊。浅色主题用白色表面，深色主题用深色表面。控件和其他组件的填充与主要表面共用 85% 透明度，文字、图标、焦点环和状态标记用对应前景色。
+- [SHOULD] 工具页所有已设圆角的组件共享 60% 圆角平滑度。CSS 用 `superellipse()` 从 `round` 到 `squircle` 的 60% 位置表达，浏览器无法绘制平滑曲线时使用原生圆角。
 - [SHOULD] 只为真实的对象或数据集合设置表面；卡片里不再嵌套卡片，详情中的列表不加边框。
 - [MUST] 页面不横向溢出：长文本先换行（标识符用 `overflow-wrap:anywhere`）或在自身区域内滚动，不隐藏整页溢出。
 - [MUST] 全局预留滚动条空间（`scrollbar-gutter: stable`），内容不随滚动条出现而横移。
@@ -236,7 +239,8 @@ version: 2026-12-10
 | 角色 | 实现名称 | 路径 | 使用条件 | 状态 |
 |---|---|---|---|---|
 | 颜色与主题 | `background` `foreground` `card` `popover` `primary` `secondary` `muted` `muted-foreground` `accent` `border` `input` `ring` `success` `warning` `destructive` `star` | `web/src/tokens.css`、`web/src/index.css` | 所有颜色 | 已实现 |
-| 圆角与阴影 | `--radius` `--radius-card` `--radius-badge` `--shadow-overlay` | `web/src/tokens.css` | 控件、卡片、徽标、浮层 | 已实现 |
+| 圆角与阴影 | `--radius` `--radius-card` `--radius-badge` `--shadow-overlay` `--corner-smoothing` | `web/src/tokens.css` | 控件、卡片、徽标、浮层 | 已实现 |
+| 壁纸与玻璃表面 | `data-fp-wallpaper`、`--wallpaper-veil`、`--glass-fill`、`--glass-blur`、`--glass-surface`、`bg-glass`、`bg-glass-highlight`、`bg-glass-primary`、`bg-glass-success`、`bg-glass-warning`、`bg-glass-destructive` | `web/index.html`、`web/src/tokens.css`、`web/src/index.css` | 工具页和浮层 | 已实现 |
 | 字号角色 | `text-display` `text-display-number` `text-h1` `text-section-title` `text-card-title` `text-body` `text-meta` | `web/src/tokens.css` | 所有文字 | 已实现 |
 | 应用外壳 | `fp-topbar` `fp-topbar-inner` `fp-topbar-start` `fp-topbar-actions` `fp-brand` `fp-brand-mark` `fp-brand-text` `fp-brand-title` `fp-brand-byline` `fp-nav` `fp-nav-indicator` `fp-repository-link` `fp-repository-star`；`--fp-topbar-height` | `web/src/shell.css` | 工具页和文档页顶栏 | 已实现 |
 | 页面容器 | `fp-shell` `fp-page` `fp-page-wide` `fp-footer` | `web/src/index.css` | 工具页 | 已实现 |

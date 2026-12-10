@@ -319,7 +319,7 @@ export function ApiConfigPanel({ open, onOpenChange, config, update, profileMana
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-glass-destructive"
                     disabled={disabled || profileManager.profiles.length <= 1}
                     onClick={() => {
                       setShowKey(false)

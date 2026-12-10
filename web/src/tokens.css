@@ -91,6 +91,22 @@
   --ring: oklch(0.72 0.15 255);
 }
 
+/* The detector alone opts into glass; the shared opaque tokens still serve docs and image exports. */
+:root[data-fp-wallpaper] {
+  --glass-fill: 15%;
+  --glass-blur: blur(24px);
+  --glass-surface: color-mix(in srgb, var(--card) var(--glass-fill), transparent);
+  --glass-highlight: color-mix(in srgb, var(--foreground) var(--glass-fill), transparent);
+  --wallpaper-veil: color-mix(in srgb, var(--background) 54%, transparent);
+  --muted-foreground: oklch(0.35 0 0);
+  /* 0% is round (1) and 100% is squircle (2). */
+  --corner-smoothing: 0.6;
+}
+:root[data-fp-wallpaper].dark {
+  --wallpaper-veil: color-mix(in srgb, var(--background) 80%, transparent);
+  --muted-foreground: oklch(0.78 0 0);
+}
+
 /* 字号角色 */
 @utility text-display { font-size: 1.875rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 @utility text-display-number { font-size: 2.25rem; line-height: 1; font-weight: 600; }

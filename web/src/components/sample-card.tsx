@@ -43,9 +43,9 @@ export function badgeFor(sample: SampleUI, expected: number): { key: 'empty' | '
 
 export const toneClass = {
   muted: 'bg-muted text-muted-foreground',
-  success: 'bg-success/12 text-success',
-  warning: 'bg-warning/15 text-warning',
-  destructive: 'bg-destructive/12 text-destructive',
+  success: 'bg-glass-success text-success',
+  warning: 'bg-glass-warning text-warning',
+  destructive: 'bg-glass-destructive text-destructive',
 }
 
 export function StateBadge({ sample, expected }: { sample: SampleUI; expected: number }) {

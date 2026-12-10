@@ -390,7 +390,7 @@ export function EffortSuggestions({
             size="xs"
             disabled={disabled}
             aria-pressed={effort.trim() === value}
-            className={cn(effort.trim() === value && 'border-primary bg-primary/10 text-foreground')}
+            className={cn(effort.trim() === value && 'border-primary bg-glass-primary text-foreground')}
             onClick={() => onChange(value)}
           >
             {value}

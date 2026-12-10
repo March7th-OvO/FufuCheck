@@ -56,7 +56,7 @@ export default function LibraryModelRoute() {
         {model?.palette && (
           <div ref={slotRef} className="fp-library-palette">
             <FingerprintPalette cells={model.palette} label={t('library.palette', { name: model.display_name })}
-              title={t('library.paletteHint')} className="bg-background" style={{ width: paletteSize, height: paletteSize }} />
+              title={t('library.paletteHint')} className="bg-glass" style={{ width: paletteSize, height: paletteSize }} />
           </div>
         )}
       </div>
@@ -287,7 +287,7 @@ function SampleReply({ row: { batch, sample }, index }: { row: ReferenceEntry; i
         <h2 className="text-meta text-muted-foreground">
           {t('library.replyN', { n: index + 1 })} · {t('detect.numbers', { count: client.parseNumbers(sample.text).length })} / {number(sample.expected_count)} · {collectedAt ? t('library.collectedAt', { date: date(collectedAt) }) : t('library.noDate')} · {channel}
         </h2>
-        <Badge className={cn('h-[22px] rounded-[var(--radius-badge)] px-2 text-meta font-medium', sample.completion === 'complete' ? 'bg-success/12 text-success' : 'bg-muted text-muted-foreground')}>
+        <Badge className={cn('h-[22px] rounded-[var(--radius-badge)] px-2 text-meta font-medium', sample.completion === 'complete' ? 'bg-glass-success text-success' : 'bg-muted text-muted-foreground')}>
           {t(`library.completion.${sample.completion}`)}
         </Badge>
       </div>

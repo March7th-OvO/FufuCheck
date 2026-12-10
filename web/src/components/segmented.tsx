@@ -27,7 +27,7 @@ export function Segmented<T extends string>({ value, onChange, options, disabled
 
   return (
     <div ref={root} className="relative isolate w-fit max-w-full">
-      {indicator && <motion.span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 rounded-lg bg-muted" initial={false} animate={indicator} transition={snappy} />}
+      {indicator && <motion.span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 rounded-lg bg-glass-highlight" initial={false} animate={indicator} transition={snappy} />}
       <ToggleGroup value={[value]} onValueChange={values => { if (values.length) onChange(values[0] as T) }} aria-label={label} disabled={disabled} variant="outline" spacing={0} className="relative min-h-9 flex-wrap justify-start">
         {options.map(o => (
           <ToggleGroupItem key={o.value} value={o.value} className="h-9 flex-none aria-pressed:bg-transparent data-[state=on]:bg-transparent">{o.icon}{o.label}{o.recommended && <RecommendMark className="ml-0.5">{typeof o.recommended === 'string' ? o.recommended : undefined}</RecommendMark>}</ToggleGroupItem>

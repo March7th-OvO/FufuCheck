@@ -9,17 +9,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
+  --color-card: var(--glass-surface);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
+  --color-popover: var(--glass-surface);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
+  --color-secondary: color-mix(in srgb, var(--secondary) var(--glass-fill), transparent);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
+  --color-muted: color-mix(in srgb, var(--muted) var(--glass-fill), transparent);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
+  --color-accent: var(--glass-highlight);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
@@ -27,6 +27,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-glass: var(--glass-surface);
+  --color-glass-highlight: var(--glass-highlight);
+  --color-glass-primary: color-mix(in srgb, var(--primary) var(--glass-fill), transparent);
+  --color-glass-success: color-mix(in srgb, var(--success) var(--glass-fill), transparent);
+  --color-glass-warning: color-mix(in srgb, var(--warning) var(--glass-fill), transparent);
+  --color-glass-destructive: color-mix(in srgb, var(--destructive) var(--glass-fill), transparent);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
@@ -41,13 +47,30 @@
 
 @layer base {
   * { @apply border-border; }
+  *, *::before, *::after { corner-shape: superellipse(calc(1 + var(--corner-smoothing))); }
   html { scrollbar-gutter: stable; background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
-  body { margin: 0; font-size: 0.875rem; line-height: 1.5; }
+  body { margin: 0; font-size: 0.875rem; line-height: 1.5; isolation: isolate; }
   h1, h2, h3, p { margin: 0; }
   button, a, input, textarea { touch-action: manipulation; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
+}
+
+/* Keep the image dimmer and the contrast veil on separate layers, beneath every route and popup. */
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+body::before { z-index: -2; background: url("./assets/SandronePaper01.jpg") center / cover no-repeat; filter: brightness(90%); }
+body::after { z-index: -1; background: var(--wallpaper-veil); }
+
+/* Blur shared surfaces once. Nested controls use translucent fills over the same blurred backdrop. */
+:is(.fp-topbar, .fp-footer, .fp-cli-panel, .fp-card, .fp-star-toast, .bg-popover, [data-slot="alert"], [data-sonner-toast]) {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:is(.fp-topbar, .fp-footer) { background: var(--glass-surface); }
+@media (min-width: 768px) {
+  .fp-repository-star { background: color-mix(in srgb, var(--star) var(--glass-fill), transparent); }
+  .fp-repository-star:hover { background: var(--glass-highlight); }
 }
 
 /* design.md「可用原语」中的布局与表面类 */
@@ -57,9 +80,9 @@
 @media (min-width: 640px) { .fp-page, .fp-page-wide { padding-left: 1.5rem; padding-right: 1.5rem; } }
 @media (min-width: 1024px) { .fp-page, .fp-page-wide { padding-left: 2rem; padding-right: 2rem; } }
 .fp-footer { padding: 1.5rem 1rem; text-align: center; }
-.fp-cli-panel { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); font-size: .8125rem; }
-.fp-cli-command { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .4rem; border-radius: .375rem; background: color-mix(in oklab, var(--primary) 6%, var(--card)); color: var(--foreground); white-space: nowrap; }
-.fp-cli-command:hover { background: color-mix(in oklab, var(--primary) 12%, var(--card)); }
+.fp-cli-panel { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--glass-surface); font-size: .8125rem; }
+.fp-cli-command { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .4rem; border-radius: var(--radius-badge); background: var(--glass-surface); color: var(--foreground); white-space: nowrap; }
+.fp-cli-command:hover { background: var(--glass-highlight); }
 .fp-cli-command code span { color: var(--primary); font-weight: 600; }
 .fp-cli-command > svg { color: var(--muted-foreground); }
 .fp-cli-command:hover > svg { color: var(--primary); }
@@ -94,22 +117,22 @@ html[data-page-direction]::view-transition-new(root) { animation-name: fp-page-i
 
 .fp-detect-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .fp-detect-footer > .fp-actionbar { margin-left: auto; }
-.fp-star-link { display: inline-flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .75rem; border: 1px solid color-mix(in oklab, var(--star) 35%, var(--border)); border-radius: var(--radius); background: color-mix(in oklab, var(--star) 8%, var(--card)); color: var(--star); font-size: .875rem; font-weight: 500; white-space: nowrap; text-decoration: none; outline: none; transition: background-color .15s, border-color .15s; }
-.fp-star-link:hover { background: color-mix(in oklab, var(--star) 14%, var(--card)); border-color: color-mix(in oklab, var(--star) 55%, var(--border)); }
+.fp-star-link { display: inline-flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .75rem; border: 1px solid color-mix(in oklab, var(--star) 35%, var(--border)); border-radius: var(--radius); background: var(--glass-surface); color: var(--star); font-size: .875rem; font-weight: 500; white-space: nowrap; text-decoration: none; outline: none; transition: background-color .15s, border-color .15s; }
+.fp-star-link:hover { background: var(--glass-highlight); border-color: color-mix(in oklab, var(--star) 55%, var(--border)); }
 .fp-star-link:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
 .fp-star-link svg { fill: currentColor; }
 .fp-star-link[data-size="sm"] { gap: .25rem; height: 1.75rem; padding: 0 .625rem; font-size: .8125rem; }
 /* A toast that asks for a Star, laid out like Sonner's own toasts with a row of actions under the text. */
-.fp-star-toast { display: flex; flex-direction: column; gap: .75rem; width: var(--width); padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--popover); color: var(--popover-foreground); box-shadow: 0 4px 12px oklch(0 0 0 / 0.1); font-size: .8125rem; line-height: 1.4; }
+.fp-star-toast { display: flex; flex-direction: column; gap: .75rem; width: var(--width); padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--glass-surface); color: var(--popover-foreground); box-shadow: 0 4px 12px oklch(0 0 0 / 0.1); font-size: .8125rem; line-height: 1.4; }
 /* Toaster offsets in app-shell.tsx: the gutter follows the .fp-page side padding; the lift clears the fixed action bar. */
 .fp-shell { --fp-toast-gutter: 1rem; --fp-toast-lift: 0px; }
 @media (min-width: 640px) { .fp-shell { --fp-toast-gutter: 1.5rem; } }
 @media (min-width: 1024px) { .fp-shell { --fp-toast-gutter: 2rem; } }
 @media (max-width: 767px) { .fp-shell[data-detect-active="true"] { --fp-toast-lift: 64px; } }
 .fp-actionbar { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; }
-.fp-recommend { display: inline-flex; align-items: center; height: 1.125rem; padding: 0 .375rem; border-radius: var(--radius-badge); background: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); font-size: .75rem; line-height: 1; font-weight: 500; white-space: nowrap; }
+.fp-recommend { display: inline-flex; align-items: center; height: 1.125rem; padding: 0 .375rem; border-radius: var(--radius-badge); background: color-mix(in srgb, var(--primary) var(--glass-fill), transparent); color: var(--primary); font-size: .75rem; line-height: 1; font-weight: 500; white-space: nowrap; }
 @media (max-width: 767px) {
-  .fp-actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; min-height: 64px; padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--background); border-top: 1px solid var(--border); }
+  .fp-actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; min-height: 64px; padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--glass-surface); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-top: 1px solid var(--border); }
   .fp-actionbar [data-slot="button"] { height: 44px; }
   .fp-page.has-actionbar { padding-bottom: calc(1.5rem + 64px + env(safe-area-inset-bottom)); }
   .fp-shell[data-detect-active="true"] .fp-footer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
@@ -141,10 +164,10 @@ html[data-page-direction]::view-transition-new(root) { animation-name: fp-page-i
   .fp-custom-tokenizer-candidates > .fp-result-row { grid-template-columns: 24px minmax(8rem, 1fr) 120px minmax(0, 240px) 64px; }
 }
 
-.fp-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); }
-.fp-card[data-warning] { background: color-mix(in oklab, var(--warning) 10%, var(--card)); border-color: color-mix(in oklab, var(--warning) 60%, transparent); }
+.fp-card { background: var(--glass-surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+.fp-card[data-warning] { background: color-mix(in srgb, var(--warning) var(--glass-fill), transparent); border-color: color-mix(in oklab, var(--warning) 60%, transparent); }
 .fp-api-summary { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 48px; padding: .75rem 1rem; border-radius: var(--radius-card); font-size: .875rem; line-height: 1.5; }
-.fp-api-summary:hover { background: var(--muted); }
+.fp-api-summary:hover { background: var(--glass-highlight); }
 .fp-api-content { height: var(--collapsible-panel-height); overflow: hidden; transition: height 220ms ease-out, opacity 220ms ease-out; }
 .fp-api-content[data-starting-style], .fp-api-content[data-ending-style] { height: 0; opacity: 0; }
 .fp-bar { height: 6px; border-radius: 3px; background: var(--muted); overflow: hidden; }
