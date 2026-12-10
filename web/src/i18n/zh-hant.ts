@@ -145,7 +145,7 @@ export const zhHant: Messages = {
     providers: '本站不評價任何中轉站或服務商。檢測由你自行發起，請勿把結果作為指控、投訴或求償的唯一依據。',
     liability: '作者不對檢測結果，以及任何人對結果的使用和傳播承擔責任。',
     full: '閱讀完整聲明',
-    accept: '我知道了',
+    accept: '我已閱讀並同意，繼續使用',
   },
   tokenizer: {
     title: '分詞器探測',

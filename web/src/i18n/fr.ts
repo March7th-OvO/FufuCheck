@@ -145,7 +145,7 @@ export const fr: Messages = {
     providers: 'Ce site n’évalue aucun relais ni fournisseur. Vous lancez chaque détection vous-même. N’utilisez pas un résultat comme seul fondement d’une accusation, d’une plainte ou d’une réclamation.',
     liability: 'L’auteur décline toute responsabilité quant aux résultats et à leur utilisation ou diffusion par quiconque.',
     full: 'Lire l’avertissement complet',
-    accept: 'J’ai compris',
+    accept: 'J’ai lu et j’accepte. Continuer',
   },
   tokenizer: {
     title: 'Sonde de tokeniseur',

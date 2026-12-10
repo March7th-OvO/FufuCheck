@@ -1,32 +1,3 @@
-/** This confirmation flow is offered only in the Simplified Chinese interface. */
-export const zhDisclaimerCheck = {
-  title: '阅读确认',
-  help: '请阅读上方三条声明，再回答以下问题。全部答对后才能确认继续。',
-  progress: '已答对 {count}/3 项',
-  retry: '这个答案与声明不符，请重新阅读上方对应条款。',
-  accept: '我已理解以上三点，继续使用',
-  questions: [
-    {
-      id: 'identity',
-      prompt: '1. 仅凭检测结果，能否证明或否定 API 或模型的真伪？',
-      options: ['能，只要置信度足够高', '不能，结果只是参考库内的统计排序'],
-      answer: 1,
-    },
-    {
-      id: 'evidence',
-      prompt: '2. 指控、投诉或索赔时，应如何使用检测结果？',
-      options: ['结合其他证据，不能把结果作为唯一依据', '只要多测几次，就可以作为唯一依据'],
-      answer: 0,
-    },
-    {
-      id: 'responsibility',
-      prompt: '3. 按照本声明，作者是否对检测结果及其使用和传播承担责任？',
-      options: ['承担责任，有争议时由作者负责', '不承担责任'],
-      answer: 1,
-    },
-  ],
-} as const
-
 export const zh = {
   app: {
     name: 'Dubias',
@@ -172,7 +143,7 @@ export const zh = {
     providers: '本站不评价任何中转站或服务商。检测由你自行发起，请勿把结果作为指控、投诉或索赔的唯一依据。',
     liability: '作者不对检测结果，以及任何人对结果的使用和传播承担责任。',
     full: '阅读完整声明',
-    accept: '我知道了',
+    accept: '我已阅读并同意，继续使用',
   },
   tokenizer: {
     title: '分词器探测',
@@ -548,7 +519,7 @@ export const en: Messages = {
     providers: 'This site does not assess any relay or provider. You start each detection yourself. Do not use a result as the only basis for an accusation, complaint, or claim.',
     liability: 'The author takes no responsibility for results or for how anyone uses or shares them.',
     full: 'Read the full disclaimer',
-    accept: 'I understand',
+    accept: 'I’ve read and agree. Continue',
   },
   tokenizer: {
     title: 'Tokenizer probe',
